@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An offline, interactive mastery guide to building an ad platform: eight hands-on labs, systems fundamentals, worked examples, quizzes, and capacity planning.">
+  <meta name="color-scheme" content="light dark">
+  <title>Ad Platform Mastery | Eight Labs, One System</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23166249'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-size='26' font-weight='bold' fill='white'%3EAP%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --paper: #f5f4ef; --surface: #ffffff; --soft: #ecefe9; --ink: #202d29;
+      --muted: #52665d; --line: #d9dfd6; --accent: #166249; --accent-soft: #e4f2e9;
+      --gold: #f0cb79; --warn: #775015; --warn-soft: #fff4dc; --danger: #a82e39;
+      --code: #152821; --code-ink: #e2eee4; --shadow: 0 12px 40px #132b2112;
+      --sidebar: 268px; --radius: 16px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --paper: #131d19; --surface: #1b2922; --soft: #26352c; --ink: #e3eee5;
+      --muted: #b0c2b4; --line: #3a4c40; --accent: #8be0b5; --accent-soft: #243f31;
+      --warn: #f2ce84; --warn-soft: #392e1c; --danger: #ffa0a6; --shadow: none;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 96px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.7; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    button, input, select { font: inherit; }
+    button, .button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); cursor: pointer; font-size: .88rem; font-weight: 600; text-decoration: none; }
+    button:hover, .button:hover { background: var(--soft); }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, h4 { line-height: 1.18; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.85rem, 3vw, 2.8rem); margin: 8px 0 18px; }
+    h3 { font-size: 1.22rem; margin: 30px 0 12px; }
+    h4 { font-size: 1.02rem; margin: 18px 0 8px; }
+    p { margin: 10px 0 16px; }
+    li { margin: 7px 0; }
+    ul, ol { padding-left: 24px; }
+    small, .small { font-size: .82rem; }
+    .muted { color: var(--muted); }
+    .eyebrow { font-size: .7rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .skip { position: fixed; top: -90px; left: 18px; z-index: 100; background: var(--surface); padding: 12px 20px; }
+    .skip:focus { top: 12px; }
+    .interactive { display: none; }
+    .js .interactive { display: flex; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); background: var(--surface); border-right: 1px solid var(--line); z-index: 40; display: flex; flex-direction: column; }
+    .brand { display: flex; gap: 12px; align-items: center; padding: 26px 22px 20px; color: var(--ink); text-decoration: none; line-height: 1.3; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 46px; background: var(--accent); color: var(--surface); border-radius: 10px; font-size: .95rem; font-weight: 800; }
+    .brand strong { display: block; font-size: .95rem; }
+    .brand small { display: block; color: var(--muted); font-size: .7rem; margin-top: 4px; letter-spacing: .06em; }
+    .course-nav { overflow-y: auto; padding: 0 14px 12px; overscroll-behavior: contain; }
+    .nav-label { margin: 18px 10px 7px; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); }
+    .course-nav a { display: flex; align-items: center; gap: 9px; min-height: 37px; padding: 7px 10px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: .81rem; line-height: 1.3; }
+    .course-nav a:hover { background: var(--soft); color: var(--ink); }
+    .course-nav a[aria-current="location"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .nav-number { font-size: .68rem; opacity: .8; font-variant-numeric: tabular-nums; }
+    .nav-status { margin-left: auto; font-size: .64rem; font-variant-numeric: tabular-nums; }
+    .sidebar-foot { margin-top: auto; padding: 15px 22px 20px; border-top: 1px solid var(--line); flex-direction: column; gap: 6px; }
+    .sidebar-foot p { margin: 0; font-size: .76rem; }
+    progress { width: 100%; height: 7px; border: 0; border-radius: 10px; background: var(--soft); accent-color: var(--accent); }
+    progress::-webkit-progress-bar { background: var(--soft); border-radius: 10px; }
+    progress::-webkit-progress-value { background: var(--accent); border-radius: 10px; }
+    .sidebar-foot a { font-size: .76rem; }
+    .workspace { margin-left: var(--sidebar); min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 30; min-height: 72px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 12px clamp(18px, 3.5vw, 52px); }
+    .topbar > button { flex-shrink: 0; white-space: nowrap; }
+    .breadcrumb { font-size: .78rem; color: var(--muted); flex: 1; white-space: nowrap; }
+    .search-box { position: relative; flex: 0 1 350px; min-width: 0; }
+    .search-input { width: 100%; min-height: 42px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 9px; padding: 8px 44px 8px 13px; font-size: .83rem; }
+    .search-key { position: absolute; right: 12px; top: 10px; color: var(--muted); font-size: .8rem; }
+    .search-panel { position: absolute; top: 50px; right: 0; width: min(520px, 85vw); max-height: 65vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; }
+    .search-panel ol { list-style: none; padding: 0; margin: 8px 0; }
+    .search-panel a { display: block; padding: 10px; border-radius: 8px; text-decoration: none; }
+    .search-panel a:hover { background: var(--soft); }
+    .search-panel strong { display: block; font-size: .9rem; }
+    .search-panel span { display: block; font-size: .76rem; color: var(--muted); margin-top: 4px; }
+    #search-count { font-size: .76rem; margin: 0 8px; }
+    #menu-toggle { display: none; }
+    main { max-width: 1260px; margin: 0 auto; padding: 36px clamp(20px, 4vw, 60px) 80px; }
+    .chapter { margin-bottom: 46px; padding: clamp(24px, 3.5vw, 46px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+    .chapter-head { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 26px; }
+    .chapter-head p { color: var(--muted); max-width: 74ch; }
+    .hero { padding: 0; overflow: hidden; }
+    .hero-banner { background: #17392d; color: #edf5e8; padding: clamp(28px, 4vw, 52px); display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; align-items: center; background-image: radial-gradient(ellipse at 100% 0, #3c705947, transparent 60%); }
+    .hero .eyebrow { color: #b8d7be; }
+    .hero h1 { font-size: clamp(2.65rem, 5vw, 4.6rem); letter-spacing: -.055em; font-weight: 650; margin: 20px 0; line-height: 1.04; }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+    .hero-banner p { color: #c9ddce; font-size: .98rem; max-width: 48ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero .button { background: var(--gold); border-color: var(--gold); color: #283025; }
+    .hero .button.secondary { background: transparent; border-color: #759780; color: #edf5e8; }
+    .hero-diagram { border: 1px solid #688872; border-radius: 16px; padding: 24px; background: #132e2480; }
+    .hero-diagram .stage { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #486252; }
+    .hero-diagram .stage:last-of-type { border: 0; }
+    .hero-diagram strong { font-size: 2.1rem; color: var(--gold); line-height: 1; }
+    .hero-diagram span { font-size: .78rem; color: #d5e5d8; }
+    .hero-diagram p { font-size: .72rem; margin-bottom: 0; }
+    .hero-body { padding: clamp(24px, 3.5vw, 44px); }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 12px 26px; color: var(--muted); font-size: .78rem; margin-bottom: 24px; }
+    .hero-stats strong { color: var(--ink); }
+    .grid-2, .grid-3, .lab-grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+    .card h3, .card h4 { margin-top: 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .lab-card { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 19px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); }
+    .lab-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .lab-card b { font-size: 1.35rem; color: var(--accent); letter-spacing: -.06em; }
+    .lab-card strong { font-size: .94rem; display: block; margin-bottom: 4px; }
+    .lab-card span { display: block; color: var(--muted); font-size: .8rem; line-height: 1.55; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
+    .tag { display: inline-block; padding: 3px 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: .71rem; font-weight: 600; }
+    .jump-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .jump-links a { font-size: .78rem; padding: 5px 11px; background: var(--soft); border-radius: 6px; text-decoration: none; }
+    .callout { margin: 22px 0; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; padding: 16px 20px; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.warning { border-color: var(--warn); background: var(--warn-soft); }
+    .callout.warning strong { color: var(--warn); }
+    .formula { padding: 18px 20px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-family: Consolas, monospace; font-size: .87rem; overflow-wrap: anywhere; margin: 18px 0; }
+    code { font-family: Consolas, "Cascadia Code", monospace; font-size: .86em; overflow-wrap: anywhere; }
+    :not(pre) > code { background: var(--soft); padding: 2px 5px; border-radius: 4px; }
+    .code-block { border-radius: 12px; overflow: hidden; margin: 18px 0 22px; border: 1px solid #345444; }
+    .code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #203d30; color: #c0d8c7; padding: 9px 15px; font-size: .72rem; letter-spacing: .03em; }
+    .copy-button { padding: 3px 11px; min-height: 30px; background: #2e5040; color: #edf5ed; border-color: #5a7b66; font-size: .7rem; }
+    .copy-button:hover { background: #416b54; }
+    pre { margin: 0; padding: 18px; background: var(--code); color: var(--code-ink); overflow-x: auto; line-height: 1.8; font-size: .81rem; tab-size: 4; }
+    pre code { font-size: inherit; overflow-wrap: normal; }
+    .table-wrap { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--line); border-radius: 10px; }
+    table { border-collapse: collapse; width: 100%; font-size: .83rem; text-align: left; }
+    th { background: var(--soft); color: var(--ink); font-size: .75rem; font-weight: 750; }
+    th, td { padding: 12px 15px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+    caption { text-align: left; font-size: .78rem; padding: 12px 15px; color: var(--muted); }
+    details { border: 1px solid var(--line); border-radius: 10px; padding: 0 18px; margin: 12px 0; background: var(--surface); }
+    summary { cursor: pointer; padding: 15px 0; font-weight: 650; font-size: .93rem; }
+    details[open] { padding-bottom: 12px; }
+    details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .question-number { color: var(--accent); font-size: .73rem; margin-right: 8px; }
+    .architecture { margin: 22px 0; padding: 25px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .flow-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+    .flow-node { background: var(--surface); border: 1px solid var(--line); padding: 9px 16px; border-radius: 8px; font-size: .82rem; font-weight: 650; text-align: center; }
+    .flow-node.accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .flow-arrow { color: var(--muted); }
+    .dsp { padding: 15px; background: var(--surface); border: 1px dashed var(--accent); border-radius: 10px; text-align: center; }
+    .dsp p { margin: 8px 0; color: var(--muted); font-size: .76rem; }
+    .flow-label { text-align: center; font-size: .73rem; color: var(--muted); }
+    figcaption { font-size: .78rem; color: var(--muted); margin-top: 20px; }
+    .quiz { border: 1px solid var(--line); border-radius: 12px; padding: 22px; background: var(--paper); margin: 26px 0; }
+    .quiz fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .quiz legend { font-size: 1rem; font-weight: 650; padding: 0; margin-bottom: 12px; line-height: 1.6; }
+    .quiz label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: .86rem; }
+    input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); flex-shrink: 0; width: 17px; height: 17px; margin: 4px 0 0; }
+    .quiz button { margin-top: 10px; }
+    .quiz-feedback { min-height: 1.3em; font-weight: 650; font-size: .86rem; }
+    .success { color: var(--accent); }
+    .error { color: var(--danger); }
+    .mastery { margin: 24px 0; padding: 20px; border: 1px solid var(--accent); border-radius: 12px; }
+    .mastery h3 { margin-top: 0; font-size: 1.02rem; }
+    .mastery label { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; font-size: .86rem; cursor: pointer; }
+    .mastery label:has(input:checked) { color: var(--accent); }
+    .lab-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-top: 1px solid var(--line); margin-top: 26px; padding-top: 18px; font-size: .8rem; }
+    .calculator { margin: 22px 0; padding: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+    .calculator h3 { margin-top: 0; }
+    .input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .input-grid label { display: flex; flex-direction: column; gap: 6px; font-size: .78rem; font-weight: 650; }
+    .input-grid input, .input-grid select { width: 100%; min-height: 42px; padding: 8px 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; }
+    .calc-results { background: var(--accent-soft); border-radius: 9px; padding: 17px; font-size: .86rem; overflow-wrap: anywhere; }
+    .calc-results dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin: 0; }
+    .calc-results dd { margin: 0; font-weight: 750; text-align: right; }
+    .calculator .error { font-size: .83rem; }
+    .glossary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+    .glossary > div { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .glossary dt { font-weight: 700; font-size: .9rem; }
+    .glossary dd { margin: 6px 0 0; font-size: .83rem; color: var(--muted); }
+    .resources li { font-size: .9rem; }
+    .page-footer { text-align: center; color: var(--muted); font-size: .8rem; }
+    .utility-row { gap: 10px; flex-wrap: wrap; align-items: center; }
+    #notice { position: fixed; bottom: 20px; right: 24px; max-width: min(440px, 90vw); padding: 12px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); z-index: 70; font-size: .84rem; }
+    #notice:empty { display: none; }
+    @media (min-width: 1600px) { :root { --sidebar: 290px; } }
+    @media (max-width: 1180px) {
+      .breadcrumb { display: none; }
+      .search-box { flex: 1; }
+      .hero-banner { grid-template-columns: 1fr; }
+      .hero-diagram { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+      .hero-diagram .stage { flex: 1; border: 0; min-width: 100px; padding: 0; flex-direction: column; align-items: flex-start; }
+      .hero-diagram p { flex-basis: 100%; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+      .workspace { margin-left: 0; }
+      .sidebar { position: static; width: auto; max-height: none; }
+      .js .sidebar { display: none; position: fixed; top: 67px; bottom: auto; left: 10px; right: 10px; width: auto; max-height: calc(100dvh - 85px); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow-y: auto; }
+      .js body.nav-open .sidebar { display: flex; }
+      .js #menu-toggle { display: inline-block; }
+      .brand { padding: 18px; }
+      .sidebar-foot { margin-top: 8px; }
+      .topbar { min-height: 67px; padding: 10px 18px; gap: 8px; }
+      main { padding-top: 22px; }
+    }
+    @media (max-width: 640px) {
+      main { padding-left: 12px; padding-right: 12px; }
+      .chapter { padding: 23px 18px; border-radius: 12px; margin-bottom: 24px; }
+      .hero { padding: 0; }
+      .hero-banner, .hero-body { padding: 27px 22px; }
+      .grid-2, .lab-grid, .input-grid, .glossary { grid-template-columns: 1fr; }
+      .lab-card { padding: 16px; }
+      .topbar { padding-left: 12px; padding-right: 12px; }
+      #theme-toggle { font-size: .74rem; padding: 7px 9px; }
+      .search-key { display: none; }
+      .search-input { padding-right: 10px; }
+      .search-panel { position: fixed; top: 66px; left: 12px; right: 12px; width: auto; }
+      .architecture { padding: 16px; }
+      .flow-node { padding: 8px 11px; }
+      .calc-results dl { grid-template-columns: 1fr; gap: 2px; }
+      .calc-results dd { text-align: left; margin-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+    @media print {
+      :root, [data-theme="dark"] { --paper: white; --surface: white; --soft: #f0f2ee; --ink: #111; --muted: #444; --line: #ccc; --accent: #164d36; --accent-soft: #edf3ec; --code: #f3f3f3; --code-ink: #111; --warn-soft: #f8f4e9; --warn: #573a0e; color-scheme: light; }
+      .sidebar, .topbar, .interactive, .copy-button, .hero-actions, .jump-links, .lab-footer, #notice, .skip, .calculator, .page-footer button { display: none !important; }
+      .workspace { margin: 0; }
+      main { padding: 0; max-width: none; }
+      .chapter { border: 0; border-radius: 0; padding: 0; margin: 0 0 24px; break-before: page; }
+      #start { break-before: auto; }
+      .hero-banner { background: white; color: #111; padding: 0; }
+      .hero h1 em, .hero-banner p, .hero .eyebrow { color: #164d36; }
+      .hero-diagram { display: none; }
+      .hero-body { padding: 0; }
+      h2, h3, h4, summary { break-after: avoid; }
+      .card, .quiz, .mastery, .code-block, tr { break-inside: avoid; }
+      .table-wrap, pre { overflow: visible; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9pt; }
+      .code-head { background: #eee; color: #111; }
+      a { color: #164d36; }
+      body { font-size: 10.5pt; }
+      .chapter h2 { font-size: 25pt; }
+      details { border: 0; padding: 0; }
+      details > * { display: block !important; }
+      th { background: #eee; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the guide</a>
+  <aside class="sidebar" id="sidebar" aria-label="Course navigation and progress">
+    <a class="brand" href="#start"><span class="brand-mark" aria-hidden="true">AP</span><span><strong>Ad Platform Mastery</strong><small>PART 10 / SYSTEMS FIELD GUIDE</small></span></a>
+    <nav class="course-nav" aria-label="Chapters">
+      <p class="nav-label">Start here</p>
+      <a href="#start" aria-current="location">Your learning path</a>
+      <a href="#foundations">The business &amp; the basics</a>
+      <a href="#architecture">One end-to-end system</a>
+      <a href="#setup">Set up your workspace</a>
+      <p class="nav-label">Build the system</p>
+      <a href="#lab-1"><span class="nav-number">01</span> CTR prediction <span class="nav-status" data-lab-status="lab-1">0/3</span></a>
+      <a href="#lab-2"><span class="nav-number">02</span> Candidate retrieval <span class="nav-status" data-lab-status="lab-2">0/3</span></a>
+      <a href="#lab-3"><span class="nav-number">03</span> Value-based ranking <span class="nav-status" data-lab-status="lab-3">0/3</span></a>
+      <a href="#lab-4"><span class="nav-number">04</span> Auctions &amp; eligibility <span class="nav-status" data-lab-status="lab-4">0/3</span></a>
+      <a href="#lab-5"><span class="nav-number">05</span> GPU serving <span class="nav-status" data-lab-status="lab-5">0/3</span></a>
+      <a href="#lab-6"><span class="nav-number">06</span> Streaming feedback <span class="nav-status" data-lab-status="lab-6">0/3</span></a>
+      <a href="#lab-7"><span class="nav-number">07</span> Distributed serving <span class="nav-status" data-lab-status="lab-7">0/3</span></a>
+      <a href="#lab-8"><span class="nav-number">08</span> Azure &amp; economics <span class="nav-status" data-lab-status="lab-8">0/3</span></a>
+      <p class="nav-label">Turn practice into mastery</p>
+      <a href="#measurement">Measurement playbook</a>
+      <a href="#expert">16 expert-level questions</a>
+      <a href="#capstone">Capstone &amp; mastery rubric</a>
+      <a href="#glossary">Plain-English glossary</a>
+      <a href="#resources">Sources &amp; project files</a>
+    </nav>
+    <div class="sidebar-foot interactive">
+      <p><strong id="progress-text">0 of 24 mastery checks</strong></p>
+      <progress id="course-progress" value="0" max="24" aria-label="Mastery checklist progress"></progress>
+      <p id="labs-complete">0 of 8 labs checked off</p>
+      <a id="resume-link" href="#lab-1">Continue: Lab 1</a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
+      <span class="breadcrumb">Field guide <span aria-hidden="true">/</span> <strong id="current-chapter">Your learning path</strong></span>
+      <div class="search-box interactive" role="search">
+        <label class="sr-only" for="course-search">Search the entire guide</label>
+        <input class="search-input" id="course-search" type="search" placeholder="Search concepts, commands, labs..." autocomplete="off" spellcheck="false" aria-controls="search-results">
+        <kbd class="search-key" aria-hidden="true">/</kbd>
+        <div class="search-panel" id="search-results" hidden aria-label="Search results">
+          <p id="search-count" role="status" aria-live="polite"></p>
+          <ol id="search-list"></ol>
+          <button type="button" id="search-clear">Clear search</button>
+        </div>
+      </div>
+      <button class="interactive" type="button" id="theme-toggle" aria-pressed="false">Dark view</button>
+    </header>
+    <main id="main">
+      <noscript><div class="callout warning">The entire guide is readable without JavaScript. Search, calculators, answer checking, and saved checklists require JavaScript. Use your browser's Find command and the chapter links to navigate.</div></noscript>
+
+      <section class="chapter hero" id="start" data-chapter data-title="Your learning path" data-search="Start here: your learning path and eight-lab curriculum">
+        <div class="hero-banner">
+          <div>
+            <span class="eyebrow">The practical mastery guide</span>
+            <h1>Build your own<br><em>ad platform.</em></h1>
+            <p>Understand the business. Build each layer. Measure the trade-offs. Connect eight labs into one system you can explain, debug, and improve.</p>
+            <div class="hero-actions"><a class="button" href="#foundations">Start with the fundamentals &rarr;</a><a class="button secondary" href="#setup">Go straight to the code</a></div>
+          </div>
+          <div class="hero-diagram" aria-label="Conceptual funnel: millions of eligible possibilities, 100 ranked candidates, one winner">
+            <span class="eyebrow">Less work. Better decisions.</span>
+            <div class="stage"><strong>10M</strong><span>possible ads<br>Find a small useful set.</span></div>
+            <div class="stage"><strong>100</strong><span>ranking candidates<br>Spend compute carefully.</span></div>
+            <div class="stage"><strong>1</strong><span>winning impression<br>Learn from what happens.</span></div>
+            <p>Conceptual scale, not a benchmark. Lab 2 starts with 100K ads and 10K users.</p>
+          </div>
+        </div>
+        <div class="hero-body">
+          <div class="hero-stats"><span><strong>8</strong> hands-on labs</span><span><strong>16</strong> expert questions</span><span><strong>24</strong> mastery checks</span><span><strong>Offline</strong> &amp; self-contained</span></div>
+          <h2>Learn the system, not just the model.</h2>
+          <p>You do not need a GPU to begin. Start with a synthetic CPU demo, then move from data and probabilities to retrieval, auctions, real serving, failure behavior, and cloud economics. GPU and Kafka paths are explicitly optional until the required tools are available.</p>
+          <div class="grid-3">
+            <div class="card"><h3>1. Understand</h3><p>Read the mental model and worked example. Explain the input, decision, output, and failure mode in your own words.</p></div>
+            <div class="card"><h3>2. Build &amp; measure</h3><p>Run the commands, inspect the artifacts, and change one variable. Predict the result before you measure it.</p></div>
+            <div class="card"><h3>3. Prove mastery</h3><p>Answer the check question and retain evidence for the checklist. A checked box is a self-assessment, not a benchmark or certificate.</p></div>
+          </div>
+          <h3>Choose a lab</h3>
+          <div class="lab-grid">
+            <a class="lab-card" href="#lab-1"><b>01</b><div><strong>Predict a click</strong><span>Criteo, logistic regression, MLP, DLRM-style models. Learn accuracy, calibration, and compute.</span></div></a>
+            <a class="lab-card" href="#lab-2"><b>02</b><div><strong>Find the candidates</strong><span>100K ads, 10K users, FAISS, and the recall/latency trade-off.</span></div></a>
+            <a class="lab-card" href="#lab-3"><b>03</b><div><strong>Rank for value</strong><span>Score 100 candidates with CTR and conditional CVR. Keep every unit explicit.</span></div></a>
+            <a class="lab-card" href="#lab-4"><b>04</b><div><strong>Choose and price a winner</strong><span>Eligibility, quality, floors, first price, second price, and no fill.</span></div></a>
+            <a class="lab-card" href="#lab-5"><b>05</b><div><strong>Serve on a GPU</strong><span>PyTorch to ONNX to TensorRT and Triton. Compare batches 1, 8, 32, and 64.</span></div></a>
+            <a class="lab-card" href="#lab-6"><b>06</b><div><strong>Close the feedback loop</strong><span>Durable events, Kafka, replay-safe online features, and the path to retraining.</span></div></a>
+            <a class="lab-card" href="#lab-7"><b>07</b><div><strong>Scale without hiding failures</strong><span>Multiple workers, p99, queues, slow nodes, and controlled termination.</span></div></a>
+            <a class="lab-card" href="#lab-8"><b>08</b><div><strong>Design the Azure system</strong><span>Map services, plan capacity, and calculate cost per million successful requests.</span></div></a>
+          </div>
+          <div class="callout"><strong>The principle to keep:</strong> optimize end-to-end business value under latency, reliability, privacy, and cost constraints. Neither the highest offline AUC nor the busiest GPU automatically wins.</div>
+          <p class="small muted">This page is a handbook, not a running ad platform. Copy buttons only copy text; the browser never executes lab commands, installs packages, downloads data, or deploys Azure resources. All teaching content is embedded here. Source-file links work beside the project; external reference links need internet access.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="foundations" data-chapter data-title="The business & the basics" data-search="Foundations: ad business marketplace OpenRTB CPM CPC CPA impressions clicks conversions">
+        <div class="chapter-head"><span class="eyebrow">Foundation / before the first model</span><h2>What are we actually building?</h2><p>An ad platform matches a scarce opportunity to show an ad with an advertiser willing to pay for it. Machine learning informs that decision; policy, deadlines, auctions, accounting, and feedback make it usable.</p></div>
+        <h3>The cast of characters</h3>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Participant</th><th scope="col">Plain-English role</th><th scope="col">What it cares about</th></tr></thead><tbody>
+          <tr><th scope="row">User</th><td>The person viewing a page or app.</td><td>Relevance, experience, privacy, and a fast page.</td></tr>
+          <tr><th scope="row">Publisher</th><td>The site or app with an ad slot.</td><td>Revenue and a sustainable audience experience.</td></tr>
+          <tr><th scope="row">SSP</th><td>Supply-side platform helping publishers sell inventory.</td><td>Yield, demand access, policy, and quality.</td></tr>
+          <tr><th scope="row">Exchange</th><td>Coordinates demand and an auction for the opportunity.</td><td>Valid bids, deadlines, price rules, and allocation.</td></tr>
+          <tr><th scope="row">DSP</th><td>Demand-side platform buying opportunities for advertisers.</td><td>Campaign goals, targeting, budgets, and bid value.</td></tr>
+          <tr><th scope="row">Advertiser</th><td>The business buying attention or outcomes.</td><td>Incremental value, reach, conversions, and return on spend.</td></tr>
+        </tbody></table></div>
+        <p><strong>One opportunity is not one guaranteed impression.</strong> A bid can lose, arrive late, fail a policy check, or win without ultimately rendering. Log the lifecycle explicitly instead of treating a model prediction as a business outcome.</p>
+        <h3>The three prices you must not mix up</h3>
+        <div class="grid-3">
+          <div class="card"><h4>CPM</h4><p>USD per <strong>1,000 impressions</strong>. A $4 CPM bid means $0.004 per impression before auction adjustments.</p></div>
+          <div class="card"><h4>CPC</h4><p>USD per <strong>click</strong>. At 2% predicted CTR, a $1 CPC bid has expected value of $0.02 per impression, or $20 eCPM.</p></div>
+          <div class="card"><h4>CPA</h4><p>USD per <strong>attributed action</strong>. At 2% CTR and 5% conversion given a click, a $40 CPA bid has $40 expected CPM.</p></div>
+        </div>
+        <p><strong>CTR</strong> is the probability of a click for an impression. In these labs, <strong>CVR is conditional on a click</strong>. An observed rate is an aggregate; a model prediction estimates a probability for a specific context. Neither an ad's bid nor advertiser gross value is automatically the clearing price or profit.</p>
+        <div id="openrtb" data-search="OpenRTB request response bid floor deadline no bid">
+          <h3>OpenRTB: the envelope, not the intelligence</h3>
+          <p>OpenRTB is an industry protocol for describing an opportunity and responding with bids. Think of it as a structured conversation: request ID, impression/slot details, site or app context, device/context signals subject to privacy rules, floors, allowed creatives, and a response deadline. A bidder replies with a price, creative and required identifiers, or no bid.</p>
+          <p>The exact version and exchange contract determine required fields, units, currency handling, auction semantics, and notice behavior. The protocol does not define your recommender model, consent policy, pacing algorithm, or all billing logic. <strong>This project does not implement an OpenRTB endpoint.</strong> It teaches components inside a DSP-like decision path plus a toy auction.</p>
+        </div>
+        <h3>A useful way to learn</h3>
+        <p>Study the concepts in this order: ad business &rarr; OpenRTB and auction mechanics &rarr; retrieval and embeddings &rarr; ranking &rarr; GPU inference &rarr; distributed systems &rarr; streaming and features &rarr; cloud architecture &rarr; economics &rarr; end-to-end implementation. Then use Labs 1&ndash;8 as the implementation sequence.</p>
+        <div class="callout warning"><strong>Policy is not an afterthought.</strong> Consent, sensitive targeting restrictions, data minimization, creative safety, fraud controls, and retention rules belong in the design before optimization. Use only synthetic IDs in these labs and review the terms of any real dataset you obtain.</div>
+        <details><summary>Explain it without jargon</summary><p>A librarian first finds a small shelf of relevant books, then carefully compares a few. An ad platform similarly uses cheap retrieval to find plausible ads, a richer ranker to value them, and an auction to allocate the opportunity. Feedback tells it which decisions actually helped.</p></details>
+      </section>
+
+      <section class="chapter" id="architecture" data-chapter data-title="One end-to-end system" data-search="Architecture publisher SSP exchange DSP eligibility retrieval ranking bid auction events online features data lake training registry inference">
+        <div class="chapter-head"><span class="eyebrow">System map / connect the layers</span><h2>One request. Two feedback paths.</h2><p>The decision path must finish before a deadline. The learning path updates features and models on different timescales. Confusing those paths is a common source of latency and data correctness problems.</p></div>
+        <figure class="architecture">
+          <div class="flow-row"><span class="flow-node">User</span><span class="flow-arrow" aria-hidden="true">&rarr;</span><span class="flow-node">Publisher</span><span class="flow-arrow" aria-hidden="true">&rarr;</span><span class="flow-node">SSP</span><span class="flow-arrow" aria-hidden="true">&rarr;</span><span class="flow-node accent">Exchange</span></div>
+          <p class="flow-label">The exchange fans out bid requests to independent buyers.</p>
+          <div class="grid-3">
+            <div class="dsp"><strong>DSP A</strong><p>Eligibility &rarr; retrieval<br>Features &rarr; ranking &rarr; bid</p></div>
+            <div class="dsp"><strong>DSP B</strong><p>Eligibility &rarr; retrieval<br>Features &rarr; ranking &rarr; bid</p></div>
+            <div class="dsp"><strong>DSP C</strong><p>Eligibility &rarr; retrieval<br>Features &rarr; ranking &rarr; bid</p></div>
+          </div>
+          <div class="flow-row"><span class="flow-node accent">Auction</span><span class="flow-arrow" aria-hidden="true">&rarr;</span><span class="flow-node">Winner / render</span><span class="flow-arrow" aria-hidden="true">&rarr;</span><span class="flow-node">User</span></div>
+          <div class="flow-row"><span class="flow-node">Impressions / clicks / conversions</span><span class="flow-arrow" aria-hidden="true">&rarr;</span><span class="flow-node accent">Durable event stream</span></div>
+          <div class="grid-2">
+            <div class="card"><h4>Freshness path</h4><p>Event consumer &rarr; online feature store &rarr; low-latency feature reads for the next request.</p><a href="#lab-6">Lab 6: streaming features &rarr;</a></div>
+            <div class="card"><h4>Learning path</h4><p>Data lake &rarr; matured labels &rarr; point-in-time training data &rarr; training &rarr; evaluation &rarr; registry &rarr; canary &rarr; inference.</p><a href="#expert-16">How a click improves a model &rarr;</a></div>
+          </div>
+          <figcaption>Conceptual reference architecture. This repository implements local pieces of one DSP-like path, not the publisher/SSP/exchange network or three independent DSPs. Retraining, the data lake, and cloud services are design extensions.</figcaption>
+        </figure>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Layer</th><th scope="col">Input &rarr; output</th><th scope="col">Owning lab</th></tr></thead><tbody>
+          <tr><td>Predictor</td><td>Versioned features &rarr; calibrated probabilities.</td><td><a href="#lab-1">01</a></td></tr>
+          <tr><td>Retrieval</td><td>User/context embedding &rarr; candidate IDs.</td><td><a href="#lab-2">02</a></td></tr>
+          <tr><td>Ranking</td><td>Candidate features and bids &rarr; comparable expected values.</td><td><a href="#lab-3">03</a></td></tr>
+          <tr><td>Allocation</td><td>Eligible, quality-adjusted bids &rarr; winner or no fill, clearing price.</td><td><a href="#lab-4">04</a></td></tr>
+          <tr><td>Inference runtime</td><td>Bounded requests &rarr; predictions, latency, explicit failures.</td><td><a href="#lab-5">05</a>, <a href="#lab-7">07</a></td></tr>
+          <tr><td>Feedback</td><td>Immutable event IDs &rarr; replay-safe features and learning data.</td><td><a href="#lab-6">06</a></td></tr>
+          <tr><td>Cloud &amp; economics</td><td>Measured demand/SLOs &rarr; service topology, capacity and cost.</td><td><a href="#lab-8">08</a></td></tr>
+        </tbody></table></div>
+        <h3>Keep the deadline visible</h3>
+        <div class="formula">request time = network + eligibility + retrieval + feature reads + ranking + auction + queueing</div>
+        <p>For an <em>illustrative</em> 100 ms budget, you might allocate 10/5/10/10/30/5 ms to the first six components and leave 30 ms for queueing and variance. These are design budgets, not measurements or a recommendation for every exchange. Summing individual p99 values does not give the end-to-end p99; trace the complete request.</p>
+      </section>
+
+      <section class="chapter" id="setup" data-chapter data-title="Set up your workspace" data-search="Setup installation PowerShell virtual environment CPU CUDA GPU missing packages TLS FAISS prerequisites">
+        <div class="chapter-head"><span class="eyebrow">Workspace / a reliable starting point</span><h2>Start small. Add tools when needed.</h2><p>Use Python 3.11 or 3.12 and PowerShell from the project root. The explicit <code>.\.venv\Scripts\</code> paths below work without activating the environment; use them in every new terminal.</p></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Path</th><th scope="col">What you need</th><th scope="col">What you can learn</th></tr></thead><tbody>
+          <tr><td>Core CPU</td><td>Python + NumPy; <code>.[dev]</code> for tests.</td><td>Small retrieval, toy ranking, auction, SQLite feedback, capacity arithmetic.</td></tr>
+          <tr><td>ML + retrieval</td><td>CPU or CUDA PyTorch; FAISS when available.</td><td>Train/reload real models, compare ANN search, score with CTR/CVR checkpoints.</td></tr>
+          <tr><td>Serving</td><td><code>.[serve,export]</code>; ONNX Runtime for export parity.</td><td>HTTP serving, open-loop load, multi-process inference, ONNX parity.</td></tr>
+          <tr><td>GPU / containers</td><td>Supported NVIDIA driver/runtime, CUDA PyTorch, Docker/WSL2 or Linux.</td><td>RTX 4090 comparison, TensorRT engines, Triton and Kafka experiments.</td></tr>
+          <tr><td>Azure design</td><td>No subscription needed for the guide or calculator.</td><td>Service mapping and capacity reasoning, without cloud deployment.</td></tr>
+        </tbody></table></div>
+        <h3>1. Create the environment and run the core demo</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / project root</span></div><pre tabindex="0"><code>python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\adlab.exe demo
+.\.venv\Scripts\python.exe -m pytest</code></pre></div>
+        <p>Inspect <code>artifacts\demo\demo.json</code>, <code>ranking.json</code>, <code>auction.json</code>, the retrieval arrays, and <code>feedback.sqlite</code>. The demo uses <strong>analytical toy probabilities, not trained models</strong>. Tests for missing optional integrations are skipped; a green core suite is not evidence of GPU execution.</p>
+        <h3>2. Install the CPU learning stack</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / CPU route</span></div><pre tabindex="0"><code>.\.venv\Scripts\python.exe -m pip install --no-deps "torch&gt;=2.6,&lt;3" --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -e ".[ml,dev]"
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\adlab.exe train --synthetic --rows 4096 --epochs 2</code></pre></div>
+        <p>Complete both installation steps: select the CPU-only wheel first, then resolve its dependencies through your configured package feed. Do not stop after <code>--no-deps</code> or disable TLS verification. Add serving, retrieval, and export extras only when you reach those labs.</p>
+        <details><summary>GPU route: use this instead of the CPU-only PyTorch wheel</summary><p>Select a supported Windows/Linux CUDA installation using the <a href="https://pytorch.org/get-started/locally/">official PyTorch selector</a>, then install the project's optional extras. Check the actual device before interpreting any report:</p><div class="code-block"><div class="code-head"><span>PowerShell / after CUDA-enabled PyTorch installation</span></div><pre tabindex="0"><code>.\.venv\Scripts\python.exe -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"</code></pre></div><p>A requested unavailable CUDA device is an error; these labs never silently substitute CPU. This handbook contains no measured RTX 4090 speedup.</p></details>
+        <details><summary>Downloads blocked, FAISS unavailable, or imports failing?</summary><p>If Python already has NumPy, the core demo can run from source without modifying global packages:</p><div class="code-block"><div class="code-head"><span>PowerShell / dependency-light fallback</span></div><pre tabindex="0"><code>$env:PYTHONPATH = Join-Path (Get-Location) "src"
+python -m adtech_lab demo</code></pre></div><p>This does not enable PyTorch, FAISS, or GPU tools. For TLS/proxy failures, use your approved network and certificate configuration; do not disable certificate verification. If FAISS has no compatible wheel, use WSL2/Linux or the explicitly labeled NumPy flat baseline. Keep FastAPI and Starlette in a fresh, dependency-resolved environment rather than mixing incompatible global packages.</p></details>
+        <div class="callout warning"><strong>Safe operating boundary:</strong> services bind to loopback and have no authentication. Do not expose them publicly. Load only trusted local checkpoints. The core training command takes learner-supplied Criteo data; the separate <a href="lab1-real-criteo-walkthrough.html#run">Lab 1B downloader</a> explicitly obtains a bounded public prefix under Criteo's noncommercial terms. Azure deployment is out of scope.</div>
+        <p><strong>Your working habit:</strong> use a new <code>--output</code> directory for each comparison so one experiment does not overwrite another. Record hardware, package versions, seed, data, model, batch size, and timing boundary with every result.</p>
+      </section>
+
+      <section class="chapter" id="lab-1" data-chapter data-title="Lab 1: CTR prediction" data-search="Lab 1 CTR prediction Criteo logistic regression MLP DLRM calibration AUC CPU RTX 4090 embeddings">
+        <div class="chapter-head"><span class="eyebrow">Lab 01 / learn to predict</span><h2>CTR prediction</h2><p>Compare a linear baseline, an embedding MLP, and a DLRM-style interaction model on identical click data. Separate model quality from the cost of producing a prediction.</p><div class="tag-row"><span class="tag">Requires: ML extra</span><span class="tag">CPU first</span><span class="tag">Optional: Criteo + CUDA</span></div><div class="jump-links"><a href="#lab1-learn">Understand</a><a href="#lab1-run">Run</a><a href="#lab1-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Current real-data track:</strong> Open the <a href="real-data-labs-walkthrough.html">connected eight-lab Criteo walkthrough</a> for actual inputs, outputs, diagrams and new CPU results. It preserves real feature-row identity from retrieval into ranking and replays real click labels. Missing commercial fields and query identities are explicitly simulated. See the <a href="labs/REAL-DATA-LOCAL.md">local rerun and later RTX 4090 instructions</a> and <a href="presentations/README.md">updated leadership slides</a>. No Azure resources are created.</div>
+        <div class="callout"><strong>No GPU at the office?</strong> Start with the <a href="lab1-cpu-walkthrough.html">original synthetic CPU walkthrough</a>, then open <a href="lab1-real-criteo-walkthrough.html">Lab 1B: real Criteo data</a> for the completed 100,000-record CPU experiment, actual inputs, predictions, holdout quality and timings. RTX 4090 measurements remain unexecuted.</div>
+        <h3 id="lab1-learn">Mental model: probability, not a yes/no guess</h3>
+        <p>A CTR model estimates <code>P(click | impression, context)</code>. A score of 0.02 means roughly two clicks per hundred comparable impressions <em>if the model is calibrated on that population</em>. Ranking quality and probability accuracy are related but different: an AUC improvement does not guarantee the probabilities are usable as prices.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col">What it learns</th><th scope="col">What to watch</th></tr></thead><tbody>
+          <tr><th scope="row">Logistic regression</th><td>Dense linear term plus per-category weights, then a sigmoid.</td><td>Fast, interpretable baseline. Interactions are limited unless explicitly represented.</td></tr>
+          <tr><th scope="row">Embedding MLP</th><td>Concatenated category embeddings and dense features through 128/64 hidden units.</td><td>Richer nonlinear combinations; more compute and parameters.</td></tr>
+          <tr><th scope="row">DLRM-style</th><td>A dense bottom network, 26 embeddings, 351 pairwise dot-product interactions, then a top network.</td><td>Sparse lookups and interaction features; not the full distributed Meta DLRM implementation.</td></tr>
+        </tbody></table></div>
+        <h3>The data contract</h3>
+        <p>Labeled Criteo TSV rows have <strong>40 columns: 1 label + 13 numeric + 26 categorical</strong>. Missing and negative numeric counts map to zero, followed by <code>log1p</code>. Each categorical field has a deterministic hash and its own table; bucket zero is missing. Normalization is fitted on the first 80% only. The last 20% is a holdout, <strong>not an inferred temporal split</strong>.</p>
+        <p>For real data, obtain and extract the labeled Kaggle <code>train.txt</code> under its terms. The unlabeled test file is not accepted. The compatible 1 TB day-file format is a separate dataset; use a bounded prefix, not a full terabyte in this in-memory implementation. Criteo provides click labels, not CVR labels.</p>
+        <h3 id="lab1-run">Run the comparison</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / synthetic baseline</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe train --synthetic --rows 4096 --epochs 2 --models logistic mlp dlrm --devices cpu --output .\artifacts\checkpoints</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>PowerShell / user-supplied Criteo; second command requires CUDA</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe train --criteo .\data\train.txt --rows 100000 --epochs 3 --devices cpu --output .\artifacts\criteo-cpu
+.\.venv\Scripts\adlab.exe train --criteo .\data\train.txt --rows 100000 --epochs 3 --devices cpu cuda --iterations 1000 --output .\artifacts\criteo-cpu-gpu</code></pre></div>
+        <h3>Read the result, not just the final loss</h3>
+        <p><code>comparison.json</code> includes log loss, ROC AUC, Brier score, 10-bin calibration error, training throughput, parameter bytes, process RSS when available, and batch 1/8/32/64 inference timings. Lower log loss/Brier is better; higher AUC means better ordering. A single-class holdout has no defined AUC, so the report returns null with an explanation.</p>
+        <p>Each <code>ctr_&lt;model&gt;_&lt;device&gt;.pt</code> packages weights, task, schema/hash version, preprocessing and provenance. GPU microbenchmarks synchronize CUDA and exclude parsing, transfers, queues and network. Training includes per-batch transfers and scalar-loss synchronization. Do not compare these two timing boundaries as if they were equivalent.</p>
+        <div class="callout"><strong>Worked memory example:</strong> one table with 10 million IDs &times; 64 dimensions &times; 4 bytes is 2.56 GB (decimal) before optimizer state, replicas, and allocator overhead. A 2-million-parameter dense network is only 8 MB in FP32. Sparse identity coverage can dominate network size.</div>
+        <h3>Deliberate practice</h3>
+        <ol><li>Increase hash buckets from 1,024 to 16,384. Predict the collision, memory, and holdout-quality effects, then measure them.</li><li>Compare batch-1 latency with batch-64 examples/second. Record CPU threads and the actual GPU name, not just <code>cuda</code>.</li><li>Repeat with fixed seeds, then different seeds. Use separate validation data for tuning and an untouched test set for a serious comparison.</li></ol>
+        <div class="quiz" id="quiz-1" data-answer="b">
+          <fieldset><legend><span class="eyebrow">Check your intuition</span><br>A model improves AUC but overestimates click probabilities. Is it automatically better for bidding?</legend>
+            <label><input type="radio" name="q1" value="a">Yes. AUC alone determines expected revenue.</label>
+            <label><input type="radio" name="q1" value="b">No. Check calibration, served latency, cost, and actual business outcomes.</label>
+            <label><input type="radio" name="q1" value="c">Yes, if GPU utilization is higher.</label>
+          </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer B. An auction uses probability magnitudes, not only ordering. Miscalibration can misprice opportunities; late or expensive predictions can erase a quality gain.</p></details>
+        </div>
+        <div class="mastery" id="lab1-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l1-data">I can explain the Criteo schema, training-only preprocessing, and why the split is not automatically temporal.</label>
+          <label><input type="checkbox" data-check id="l1-models">I trained and reloaded all three models and compared holdout quality plus batch 1/8/32/64 CPU performance.</label>
+          <label><input type="checkbox" data-check id="l1-hardware">I either measured the actual GPU or labeled it unavailable, and can explain why embedding memory matters.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/01-ctr/README.md">Lab notes</a><a href="src/adtech_lab/training.py">Training source</a><a href="#lab-2">Next: candidate retrieval &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-2" data-chapter data-title="Lab 2: candidate retrieval" data-search="Lab 2 candidate retrieval FAISS HNSW FlatIP embeddings Recall@K latency QPS memory efSearch">
+        <div class="chapter-head"><span class="eyebrow">Lab 02 / find before you rank</span><h2>Candidate retrieval</h2><p>Create 100,000 ads and 10,000 users, turn them into vectors, and retrieve a useful shortlist. Learn when approximation is worth the speed.</p><div class="tag-row"><span class="tag">Requires: retrieval extra for FAISS</span><span class="tag">NumPy baseline available</span><span class="tag">Synthetic embeddings</span></div><div class="jump-links"><a href="#lab2-learn">Understand</a><a href="#lab2-run">Run</a><a href="#lab2-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Your CPU experiment is available:</strong> open the <a href="lab2-cpu-walkthrough.html">Lab 2 input/output walkthrough</a> for the completed 100K-ad / 10K-user run, actual returned IDs, a controlled FAISS search-budget comparison, and measured recall, latency, QPS, and memory.</div>
+        <h3 id="lab2-learn">Mental model: the shortlist has a different job</h3>
+        <p>Retrieval must cheaply preserve promising options from a huge pool. Ranking can spend more work on the shortlist because it considers richer interactions, features and economics. If retrieval misses a great ad, the ranker cannot recover it. But scoring every ad with the rich model multiplies work, bandwidth and tail risk.</p>
+        <p>These embeddings are normalized synthetic vectors, not trained semantic representations. User vectors are perturbed ad-vector anchors. On unit-length vectors, inner product equals cosine similarity. <strong>FlatIP</strong> searches exhaustively; <strong>HNSW</strong> navigates a graph and may miss exact neighbors.</p>
+        <div class="formula">Recall@K = mean over queries of |approximate top K intersect exact top K| / K</div>
+        <p>If 92 of an approximate top 100 are also in the exact top 100, Recall@100 is 0.92 for that query. This measures index fidelity, not whether 92% of ads will be clicked. Meaningful business retrieval needs learned representations and held-out relevance/outcome labels.</p>
+        <h3 id="lab2-run">Run exact and approximate search</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / full population, 200 evaluated users</span></div><pre tabindex="0"><code>.\.venv\Scripts\python.exe -m pip install -e ".[retrieval]"
+.\.venv\Scripts\adlab.exe retrieve --ads 100000 --users 10000 --k 100 --queries 200 --index flat --output .\artifacts\retrieval-flat
+.\.venv\Scripts\adlab.exe retrieve --ads 100000 --users 10000 --k 100 --queries 200 --index hnsw --ef-search 128 --output .\artifacts\retrieval</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>PowerShell / small exact baseline without FAISS</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe retrieve --backend numpy --index flat --ads 2000 --users 100 --queries 20 --k 100 --output .\artifacts\retrieval-small</code></pre></div>
+        <p>The population contains 10K users, but the default benchmark evaluates only the first <strong>200</strong>. Set <code>--queries 10000</code> for all users and expect more work. Ground truth uses bounded query batches rather than allocating a 10K-by-100K similarity matrix.</p>
+        <h3>Inspect the artifacts and tune deliberately</h3>
+        <p><code>ads.npy</code>, <code>users.npy</code>, <code>ads.faiss</code> (FAISS only), and <code>retrieval.json</code> preserve vectors, index, settings, measurements, and the first user's candidate IDs. The report separates serial single-query QPS from batched throughput.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Experiment</th><th scope="col">Expected pressure</th><th scope="col">Evidence to retain</th></tr></thead><tbody>
+          <tr><td><code>--ef-search 32 / 128 / 512</code></td><td>More graph exploration usually improves recall at greater search cost.</td><td>Recall, p99, QPS; choose a justified threshold, not a universal one.</td></tr>
+          <tr><td><code>--neighbors 16 / 32</code></td><td>Graph connectivity changes build time, memory and search quality.</td><td>Build seconds, serialized bytes, RSS, recall curve.</td></tr>
+          <tr><td>Scale ads; hold dimensions fixed</td><td>More vectors and graph state consume RAM and affect cache behavior.</td><td>Same hardware/threads/query count and a labeled population size.</td></tr>
+        </tbody></table></div>
+        <div class="callout warning"><strong>Do not mislabel memory.</strong> 100K &times; 64 &times; 4 = 25.6 MB of raw ad vectors; 10K users add 2.56 MB. Graphs, copies and search scratch cost extra. Serialized index bytes are not resident RAM; RSS delta is not peak or index-only memory. Missing <code>psutil</code> means RSS is unavailable, not zero.</div>
+        <p><strong>Production extension:</strong> prefilter where possible and oversample/refill where necessary. This starter applies eligibility after retrieval, so a top-100 shortlist can produce fewer than 100 usable ads. Add two-tower training and relevance evaluation before calling the synthetic index a learned retriever.</p>
+        <div class="quiz" id="quiz-2" data-answer="c"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>Recall@100 is 1.0 on a flat synthetic index. What have you proved?</legend>
+          <label><input type="radio" name="q2" value="a">Every returned ad is relevant to a real user.</label><label><input type="radio" name="q2" value="b">The platform will have excellent CTR.</label><label><input type="radio" name="q2" value="c">The returned neighbor set agrees with the exact reference for the evaluated queries.</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer C. Exact-neighbor agreement validates the search target, not the quality of the representation or the business outcome. Synthetic vectors have no real click relevance labels.</p></details></div>
+        <div class="mastery" id="lab2-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l2-scale">I generated 100K ads and 10K users and recorded how many queries I actually evaluated.</label>
+          <label><input type="checkbox" data-check id="l2-search">I compared FAISS flat/HNSW recall and latency, or explicitly documented FAISS as blocked and used only the labeled exact baseline.</label>
+          <label><input type="checkbox" data-check id="l2-memory">I can distinguish raw vectors, serialized size, RSS and index quality from business relevance.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/02-retrieval/README.md">Lab notes</a><a href="src/adtech_lab/retrieval.py">Retrieval source</a><a href="#lab-3">Next: value-based ranking &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-3" data-chapter data-title="Lab 3: value-based ranking" data-search="Lab 3 ranking 100 candidates CTR CVR expected value eCPM CPC CPA CPM calculator calibration">
+        <div class="chapter-head"><span class="eyebrow">Lab 03 / make probabilities economically useful</span><h2>Value-based ranking</h2><p>Score 100 candidates with separate CTR and conditional CVR models, then translate unlike bids into comparable expected value.</p><div class="tag-row"><span class="tag">Requires: Labs 1 + 2 for trained path</span><span class="tag">Toy path needs only core dependencies</span></div><div class="jump-links"><a href="#lab3-learn">Understand</a><a href="#lab3-run">Run</a><a href="#value-calculator">Try the math</a><a href="#lab3-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Your CPU ranking experiment is available:</strong> open the <a href="lab3-cpu-walkthrough.html">Lab 3 input/output walkthrough</a> for the completed 100-candidate run with separate trained CTR/CVR models, actual value calculations, alternative orders, CPU timings, and the frequency-capped top candidate.</div>
+        <h3 id="lab3-learn">Mental model: choose the objective before sorting</h3>
+        <p>The highest CTR need not produce the highest expected seller revenue. Ad A has 1.5% CTR and a $1.20 CPC bid: $18 expected CPM. Ad B has 0.8% CTR and a $3 CPC bid: $24 expected CPM. B ranks higher on expected revenue despite its lower CTR. User experience and advertiser outcomes may add other constraints.</p>
+        <div class="formula">pConversionPerImpression = pCTR &times; pCVRgivenClick<br>CPC expected CPM = 1000 &times; pCTR &times; bid<br>CPA expected CPM = 1000 &times; pCTR &times; pCVRgivenClick &times; bid<br>CPM expected CPM = bid<br>Advertiser gross value / impression = pCTR &times; pCVRgivenClick &times; conversion value</div>
+        <p>The product assumes click-attributed conversions. If your model already predicts conversion per impression, do <strong>not</strong> multiply by CTR again. Advertiser gross value is not profit: auction payment, inference and other costs are not subtracted.</p>
+        <h3 id="lab3-run">Train the two tasks, then rank the shortlist</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / synthetic CTR and conditional CVR</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe train --synthetic --target ctr --models mlp --output .\artifacts\ctr
+.\.venv\Scripts\adlab.exe train --synthetic --target cvr --models mlp --output .\artifacts\cvr
+.\.venv\Scripts\adlab.exe rank --candidates 100 --retrieval-report .\artifacts\retrieval\retrieval.json --ctr-checkpoint .\artifacts\ctr\ctr_mlp_cpu.pt --cvr-checkpoint .\artifacts\cvr\cvr_mlp_cpu.pt</code></pre></div>
+        <p>If you used the small NumPy retrieval path, change the report path to <code>artifacts\retrieval-small\retrieval.json</code>. For toy ranking without checkpoints:</p>
+        <div class="code-block"><div class="code-head"><span>PowerShell / analytical demonstration only</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe rank --candidates 100 --output .\artifacts\ranking-toy.json</code></pre></div>
+        <p><code>ranking.json</code> exposes the prediction source, candidate count, expected CPM, probabilities and advertiser gross value. Checkpoints must match their CTR/CVR roles and reuse their own preprocessing. The catalog uses CPC for simplicity; library code supports CPC/CPA/CPM. Quality is applied later, once, by the auction.</p>
+        <div class="callout warning"><strong>Keep the label honest:</strong> CVR is trained on synthetic clicked examples because Criteo has no conversion labels. Candidate attributes remain synthetic even with trained checkpoints or retrieved IDs. Undisclosed Criteo feature meanings are not a real ad-feature schema for this catalog.</div>
+        <form class="calculator" id="value-calculator" novalidate data-search="Expected value calculator convert CPC CPA CPM bids and conditional CVR">
+          <h3>Expected-value sandbox</h3><p class="small muted">Illustrative arithmetic, not a bid recommendation. Enter percentages, not fractions.</p>
+          <div class="input-grid">
+            <label for="value-ctr">Predicted CTR (%)<input id="value-ctr" name="ctr" type="number" min="0" max="100" step="any" value="2" required></label>
+            <label for="value-cvr">Conversion given click (%)<input id="value-cvr" name="cvr" type="number" min="0" max="100" step="any" value="5" required></label>
+            <label for="value-billing">Billing unit<select id="value-billing" name="billing"><option value="cpc">CPC / per click</option><option value="cpa" selected>CPA / per conversion</option><option value="cpm">CPM / per 1,000 impressions</option></select></label>
+            <label for="value-bid">Bid (USD in the selected unit)<input id="value-bid" name="bid" type="number" min="0" step="any" value="40" required></label>
+            <label for="value-gross">Advertiser value per conversion (USD)<input id="value-gross" name="gross" type="number" min="0" step="any" value="80" required></label>
+          </div>
+          <button class="interactive" type="submit">Calculate expected value</button>
+          <p class="error" id="value-error" role="alert"></p>
+          <div class="calc-results" id="value-result" aria-live="polite"><p>Enable JavaScript to calculate. The default example yields 0.1% conversion per impression, $40 expected CPM, and $0.08 gross advertiser value per impression.</p></div>
+        </form>
+        <h3>Deliberate practice</h3><ol><li>Change bid units while holding probabilities fixed. Predict each rank reversal before sorting.</li><li>Compare a smaller model to a larger one under the <em>same</em> deadline. Count expired opportunities; do not credit late predictions with hypothetical revenue.</li><li>Document attribution and conversion-label maturity. A missing future conversion is not necessarily a negative label yet.</li></ol>
+        <div class="quiz" id="quiz-3" data-answer="b"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>CTR = 2%, CVR given click = 5%, CPA bid = $40. What is expected CPM?</legend>
+          <label><input type="radio" name="q3" value="a">$2</label><label><input type="radio" name="q3" value="b">$40</label><label><input type="radio" name="q3" value="c">$800</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer B: 1,000 &times; 0.02 &times; 0.05 &times; $40 = $40 per thousand impressions. Conversion probability per impression is 0.001, not 0.05.</p></details></div>
+        <div class="mastery" id="lab3-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l3-targets">I trained separate CTR/CVR checkpoints and can distinguish their targets and synthetic-data limitations.</label>
+          <label><input type="checkbox" data-check id="l3-rank">I ranked 100 retrieved candidates and traced the prediction source and units in the JSON output.</label>
+          <label><input type="checkbox" data-check id="l3-value">I can derive CPC/CPA/CPM expected values and explain revenue versus advertiser value versus profit.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/03-ranking/README.md">Lab notes</a><a href="src/adtech_lab/ranking.py">Ranking source</a><a href="#lab-4">Next: auctions &amp; eligibility &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-4" data-chapter data-title="Lab 4: auctions & eligibility" data-search="Lab 4 auction eligibility first-price second-price floor quality factor bid score tie no fill budgets">
+        <div class="chapter-head"><span class="eyebrow">Lab 04 / allocate, then price</span><h2>Auctions &amp; eligibility</h2><p>A high score does not make an ad eligible. Separate policy, allocation, and payment so you can explain every outcome, including no fill.</p><div class="tag-row"><span class="tag">Requires: ranking JSON</span><span class="tag">CPU / no ML required for toy path</span><span class="tag">Single-slot teaching auction</span></div><div class="jump-links"><a href="#lab4-learn">Understand</a><a href="#lab4-run">Run</a><a href="#lab4-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Your CPU auction experiment is available:</strong> open the <a href="lab4-cpu-walkthrough.html">Lab 4 input/output walkthrough</a> for the unchanged Lab 3 candidates, 64 eligible participants, actual first/second prices, quality and floor experiments, no-fill cases, and the boundary between budget checks and real accounting.</div>
+        <h3 id="lab4-learn">Three decisions, not one sort</h3>
+        <ol><li><strong>Eligibility:</strong> reject inactive ads, country mismatches, exhausted budgets, frequency-cap violations and unadjusted bids below the CPM floor.</li><li><strong>Allocation:</strong> calculate <code>score = expectedCPM &times; quality^exponent</code>. Resolve equal scores by ascending ad ID.</li><li><strong>Price:</strong> first price charges the winning effective bid; the simplified second-price rule normalizes the runner-up score by the winner's quality factor and applies floor/cap rules.</li></ol>
+        <div class="formula">firstPriceCPM = winningExpectedCPM<br>secondPriceCPM = min(winningExpectedCPM,<br>&nbsp; max(floorCPM, (runnerUpScore + scoreIncrement) / winnerQualityFactor))</div>
+        <div class="card"><h3>Worked auction</h3><p>A bids $12 eCPM with quality 0.8: score 9.6. B bids $10 eCPM with quality 1.0: score 10. With exponent 1, B wins despite the lower raw bid. At floor $1 and zero increment, B pays $10 CPM under first price or $9.60 CPM under this second-price rule.</p><p class="small muted">Illustrative converted-eCPM settlement. It is not a general claim about production auction truthfulness or CPC/CPA billing.</p></div>
+        <h3 id="lab4-run">Compare rules on identical candidates</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / toy candidates in a separate file</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe rank --output .\artifacts\auction-candidates.json
+.\.venv\Scripts\adlab.exe auction --candidates .\artifacts\auction-candidates.json --rule first-price --floor-cpm 1 --output .\artifacts\first-price.json
+.\.venv\Scripts\adlab.exe auction --candidates .\artifacts\auction-candidates.json --rule second-price --quality-exponent 1 --floor-cpm 1 --output .\artifacts\second-price.json
+.\.venv\Scripts\python.exe -m pytest -q tests\test_ranking_auction.py</code></pre></div>
+        <p>To reuse trained Lab 3 rankings, point both auction commands at <code>artifacts\ranking.json</code> instead. Inspect the winner, eligible count, per-ad rejection reasons, winner score, clearing CPM and per-impression price. Never treat <code>null</code> winner/price as a successful allocation.</p>
+        <h3>Edge cases are part of the product</h3>
+        <p>With one eligible bidder, zero increment gives the floor as the second price. Quality must be finite and positive; exponent zero removes quality weighting. Duplicate IDs are rejected. An all-ineligible set produces no fill. A price is capped at the winner's effective bid.</p>
+        <p>Try poor quality on the highest raw bid, equal scores, one eligible bidder, zero bids and all-inactive candidates. Use the test file as executable examples when constructing inputs. Trace <em>why</em> a candidate lost rather than only which ad won.</p>
+        <div class="callout warning"><strong>Production gaps:</strong> the budget is a snapshot, not an atomic reservation or deduction. Real spending needs a concurrent ledger, pacing and reconciliation. Add consent, creative policy, fraud checks, currencies and deadlines. A DSP ranking its ads is also not the same stage as an exchange comparing bids from different DSPs.</div>
+        <div class="quiz" id="quiz-4" data-answer="a"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>Why can an ad with the highest raw bid lose?</legend>
+          <label><input type="radio" name="q4" value="a">It may be ineligible, or another eligible ad may have a higher quality-adjusted score.</label><label><input type="radio" name="q4" value="b">The highest raw bid must always win.</label><label><input type="radio" name="q4" value="c">The auction should randomly ignore high bids.</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer A. Eligibility and the configured allocation score determine the winner. Pricing then applies to that outcome; it does not retroactively make an ineligible ad valid.</p></details></div>
+        <div class="mastery" id="lab4-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l4-prices">I can hand-calculate the winner and first/second price for a quality-adjusted example.</label>
+          <label><input type="checkbox" data-check id="l4-cases">I exercised floor, tie, single-bidder, duplicate-ID and no-fill behavior.</label>
+          <label><input type="checkbox" data-check id="l4-ledger">I can explain why this auction is not a production budget ledger, billing system or exchange.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/04-auction/README.md">Lab notes</a><a href="src/adtech_lab/auction.py">Auction source</a><a href="#lab-5">Next: GPU serving &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-5" data-chapter data-title="Lab 5: GPU serving" data-search="Lab 5 GPU serving PyTorch ONNX TensorRT Triton batch size HTTP parity trtexec memory latency utilization">
+        <div class="chapter-head"><span class="eyebrow">Lab 05 / a model becomes a service</span><h2>GPU serving</h2><p>Start with a real checkpoint, expose bounded HTTP inference, validate export parity, then optimize the runtime on supported GPU hardware.</p><div class="tag-row"><span class="tag">Requires: trained checkpoint + serve/export extras</span><span class="tag">GPU path: Docker + NVIDIA runtime</span></div><div class="jump-links"><a href="#lab5-learn">Understand</a><a href="#lab5-run">Run PyTorch</a><a href="#lab5-trt">TensorRT &amp; Triton</a><a href="#lab5-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Doing this on the office CPU?</strong> Open <a href="lab5-cpu-walkthrough.html">your recorded Lab 5 CPU serving walkthrough</a> for full request/response samples, PyTorch versus ONNX Runtime CPU measurements, and actual HTTP results at batches 1/8/32/64. It reuses Lab 1's MLP without changing Labs 3 or 4. TensorRT and GPU serving are explicitly deferred. The fresh-start commands below use different artifact paths.</div>
+        <h3 id="lab5-learn">Mental model: the queue is part of the model's latency</h3>
+        <p>HTTP serving adds parsing, validation, feature preprocessing, queueing, transfers, compute and serialization. A kernel can get faster while request p99 gets worse. A larger batch amortizes work but may require waiting for other requests; an ad deadline is not extended to accommodate a full GPU.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Layer</th><th scope="col">Purpose</th><th scope="col">Not a promise</th></tr></thead><tbody>
+          <tr><td>PyTorch</td><td>Baseline model execution and a simple HTTP service.</td><td>GPU execution alone does not mean optimal performance.</td></tr>
+          <tr><td>ONNX</td><td>Exported graph and numerical interoperability check.</td><td>Exporting a file is not measured speedup.</td></tr>
+          <tr><td>TensorRT</td><td>Build an optimized execution engine for a target runtime/GPU.</td><td>Engines are not generally portable across GPUs, OSs and versions.</td></tr>
+          <tr><td>Triton</td><td>Model serving, scheduling, batching and metrics.</td><td>A serving layer cannot fix bad calibration or unbounded demand.</td></tr>
+        </tbody></table></div>
+        <h3 id="lab5-run">1. Start the PyTorch baseline</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / terminal A; blocks until Ctrl+C</span></div><pre tabindex="0"><code>.\.venv\Scripts\python.exe -m pip install -e ".[serve,export]"
+.\.venv\Scripts\adlab.exe train --synthetic --models mlp --output .\artifacts\serving-checkpoint
+.\.venv\Scripts\adlab.exe serve --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --device cpu --port 8000</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>PowerShell / terminal B; same project root</span></div><pre tabindex="0"><code>Invoke-RestMethod http://127.0.0.1:8000/ready
+.\.venv\Scripts\adlab.exe load --urls http://127.0.0.1:8000 --batch-sizes 1 8 32 64 --duration 30 --rate 50 --output .\artifacts\torch-http.json
+Invoke-RestMethod http://127.0.0.1:8000/metrics</code></pre></div>
+        <p>Use CUDA-enabled PyTorch and change the server to <code>--device cuda</code> for a GPU run. The HTTP server accepts client batches from 1 to 64, has one inference loop per process, and has no dynamic batcher. <code>/health</code> means alive; <code>/ready</code> checks the inference loop. Queue overflow returns 429, deadline expiration 504, and model/unavailable errors 503.</p>
+        <p>Pending expired work is skipped, but already-running inference is not preempted. Record successful request QPS, example throughput, p50/p95/p99, errors, local drops, SLO goodput and queue behavior. Thirty seconds is a smoke run, not a reliable capacity result.</p>
+        <h3>2. Export and check numerical agreement</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / safe to run after stopping the server</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe export --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt</code></pre></div>
+        <p>This writes <code>artifacts\models\ctr_onnx\1\model.onnx</code>, preprocessing metadata, two Triton configurations, and valid binary benchmark inputs under <code>artifacts\benchmark-inputs</code>. It checks ONNX Runtime CPU parity at batches 1/8/32/64. Inputs are normalized FP32 <code>dense[B,13]</code> and INT64 <code>categorical[B,26]</code>; output is <code>probabilities[B,1]</code>.</p>
+        <h3 id="lab5-trt">3. Build TensorRT on the target GPU</h3>
+        <p>Use supported Linux NVIDIA containers via Docker Desktop/WSL2 or a Linux GPU host. The commands below are PowerShell; paths <em>inside containers</em> are Linux paths. The example builder and Compose server use <code>25.08-py3</code> tags: check the actual TensorRT/CUDA versions and driver requirements rather than assuming matching-looking tags are sufficient.</p>
+        <details><summary>GPU-only engine build and batch 1/8/32/64 measurements</summary>
+          <div class="code-block"><div class="code-head"><span>PowerShell / requires Docker GPU support</span></div><pre tabindex="0"><code>$mount = "type=bind,source=$((Resolve-Path .\artifacts).Path),target=/artifacts"
+$builder = "nvcr.io/nvidia/tensorrt:25.08-py3"
+docker run --rm --gpus all --mount $mount $builder trtexec --onnx=/artifacts/models/ctr_onnx/1/model.onnx --saveEngine=/artifacts/models/ctr_trt/1/model.plan --minShapes=dense:1x13,categorical:1x26 --optShapes=dense:32x13,categorical:32x26 --maxShapes=dense:64x13,categorical:64x26 --fp16 --skipInference
+if ($LASTEXITCODE -ne 0) { throw "TensorRT engine build failed" }
+foreach ($batch in 1, 8, 32, 64) {
+    docker run --rm --gpus all --mount $mount $builder trtexec --loadEngine=/artifacts/models/ctr_trt/1/model.plan "--shapes=dense:${batch}x13,categorical:${batch}x26" "--loadInputs=dense:/artifacts/benchmark-inputs/batch-${batch}/dense.bin,categorical:/artifacts/benchmark-inputs/batch-${batch}/categorical.bin" --warmUp=1000 --duration=15 "--exportTimes=/artifacts/trtexec-batch-${batch}.json"
+    if ($LASTEXITCODE -ne 0) { throw "TensorRT benchmark failed for batch $batch" }
+}</code></pre></div>
+          <p>The binary category IDs respect embedding bounds. Arbitrary random trtexec integers can cause invalid gathers. FP16 permits lower-precision internal work; I/O remains as declared by ONNX. For newer TensorRT versions, inspect <code>trtexec --help</code> because precision workflows change.</p>
+        </details>
+        <h3>4. Serve with Triton and test parity before load</h3>
+        <p>Stop the PyTorch server with Ctrl+C before Triton uses port 8000. Wait until the readiness endpoint succeeds before running the client commands.</p>
+        <div class="code-block"><div class="code-head"><span>PowerShell / requires the built TensorRT engine</span></div><pre tabindex="0"><code>$env:TRITON_MODEL = "ctr_trt"
+docker compose --profile triton up -d
+Invoke-RestMethod http://127.0.0.1:8000/v2/health/ready
+.\.venv\Scripts\adlab.exe parity --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --model ctr_trt
+.\.venv\Scripts\adlab.exe load --protocol triton --model ctr_trt --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --batch-sizes 1 8 32 64 --duration 30 --rate 50 --output .\artifacts\triton-http.json
+docker compose --profile triton stop triton</code></pre></div>
+        <p>The generated ONNX Runtime instance is <strong>CPU</strong>; using <code>ctr_onnx</code> is not a GPU optimization. The repository's Triton Compose service still requests GPU access. The TensorRT configuration prefers batches 8/32/64, allows 200 microseconds of batching delay by default, and bounds its queue. Export with <code>--queue-delay-us -1</code> to disable dynamic batching.</p>
+        <div class="callout warning"><strong>Avoid invalid comparisons.</strong> Triton client preprocessing is outside load timing, while PyTorch HTTP performs preprocessing on the server. Compare equivalent boundaries before claiming a speedup. Export refuses to overwrite beside an existing <code>model.plan</code>; use versioned output/repository mounts or explicitly remove a stale engine you no longer need.</div>
+        <h3>Deliberate practice</h3><ol><li>Hold data, model, precision and offered rate fixed. Change only batch size. Plot throughput against successful p99 and errors.</li><li>Compare batching delays, then include feature preparation in a common end-to-end wrapper before claiming a production win.</li><li>Inspect Triton's metrics on port 8002 separately. The lab client's JSON queue sampler is for the PyTorch service, not Triton's Prometheus endpoint.</li></ol>
+        <div class="quiz" id="quiz-5" data-answer="b"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>Batch 64 improves examples/second but misses the ad deadline. Is that an optimization?</legend>
+          <label><input type="radio" name="q5" value="a">Always: throughput is the only relevant metric.</label><label><input type="radio" name="q5" value="b">Not for that SLO; compare on-time successful requests and business value.</label><label><input type="radio" name="q5" value="c">Yes, if the GPU is at 90% utilization.</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer B. Filling a batch can add waiting time. A prediction after the auction deadline may have no value, even when aggregate compute efficiency improves.</p></details></div>
+        <div class="mastery" id="lab5-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l5-http">I served a trained checkpoint and measured all four HTTP batch sizes with error/deadline accounting.</label>
+          <label><input type="checkbox" data-check id="l5-parity">I checked ONNX parity and either checked TensorRT/Triton parity or recorded the exact hardware/tooling blocker.</label>
+          <label><input type="checkbox" data-check id="l5-boundary">I can separate model-forward, runtime, and end-to-end timing and explain why utilization is insufficient.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/05-serving/README.md">Lab notes</a><a href="src/adtech_lab/serving.py">Serving source</a><a href="#lab-6">Next: streaming feedback &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-6" data-chapter data-title="Lab 6: streaming feedback" data-search="Lab 6 streaming feedback Kafka SQLite online features idempotency deduplication replay event time training serving skew">
+        <div class="chapter-head"><span class="eyebrow">Lab 06 / learn from what actually happened</span><h2>Streaming feedback</h2><p>Move immutable impression, click and conversion events through a durable log into replay-safe online features. Then explain the separate path from events to new model weights.</p><div class="tag-row"><span class="tag">CPU / SQLite included</span><span class="tag">Optional: Kafka extra + Docker</span></div><div class="jump-links"><a href="#lab6-learn">Understand</a><a href="#lab6-run">Run</a><a href="#lab6-kafka">Kafka route</a><a href="#lab6-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Your office CPU run is complete:</strong> open <a href="lab6-cpu-walkthrough.html">Lab 6: the hands-on streaming feedback walkthrough</a>. It traces 119 synthetic events into 100 impressions, 18 clicks, and 1 conversion, with exact inputs/outputs, partial consumption, replay, all six arrival orders, abrupt child-exit recovery, poison-event blocking, and freshness explanations. Kafka was not run; the existing inference model was not automatically connected or retrained.</div>
+        <h3 id="lab6-learn">Mental model: delivering twice must not count twice</h3>
+        <p>A producer may retry after an uncertain acknowledgment. A consumer may crash after writing features but before committing the stream offset. Duplicates and out-of-order delivery are normal engineering cases, not rare surprises. Track an immutable event ID and an impression lifecycle, not just an ever-increasing counter.</p>
+        <div class="formula">durable event log &rarr; consumer &rarr; dedup + lifecycle + features + local offset in one transaction</div>
+        <p>The SQLite store uses a durable log, consumer offset, processed-event deduplication, impression lifecycle, and online feature tables. Clicks before impressions remain pending; conversions require both impression and click. Different event IDs for the same lifecycle stage still must not double-count. Reusing an event ID with a conflicting payload is an error.</p>
+        <h3 id="lab6-run">Observe materialization instead of assuming it</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / local durable stream</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe feedback publish --impressions 100
+.\.venv\Scripts\adlab.exe feedback show
+.\.venv\Scripts\adlab.exe feedback consume
+.\.venv\Scripts\adlab.exe feedback show
+.\.venv\Scripts\python.exe -m pytest -q tests\test_feedback.py</code></pre></div>
+        <p>The first <code>show</code> reads previously materialized state; it does not consume pending events. The second shows updated features. Each publish creates new synthetic impressions, so repeating the demonstration increases counts. That is different from replaying identical event IDs, which must be idempotent.</p>
+        <div class="card"><h3>Worked cold-start estimate</h3><p>The Beta(1,9) prior gives <code>smoothedCTR = (clicks + 1) / (impressions + 10)</code>. With 5 clicks and 100 impressions, that is 6/110 &asymp; 5.45%. With no history it is 10%, an explicit teaching prior, not a universal advertising baseline.</p><p>Feature reads expose lifetime counts, event age, materialization time and whether the key was found. Lifetime totals are not rolling 5-minute or 24-hour features.</p></div>
+        <h3 id="lab6-kafka">Optional Kafka transport</h3>
+        <details><summary>Start a local broker, publish, consume, then stop it</summary><div class="code-block"><div class="code-head"><span>PowerShell / local loopback broker only</span></div><pre tabindex="0"><code>.\.venv\Scripts\python.exe -m pip install -e ".[kafka]"
+docker compose --profile kafka up -d --wait
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --create --if-not-exists --topic ad-events --partitions 3 --replication-factor 1
+.\.venv\Scripts\adlab.exe feedback publish --transport kafka --impressions 1000
+.\.venv\Scripts\adlab.exe feedback consume --transport kafka --idle-seconds 10 --max-events 10000
+.\.venv\Scripts\adlab.exe feedback show
+docker compose --profile kafka stop kafka</code></pre></div><p>Records are keyed by user ID. Automatic consumer commits are disabled; the feature database commits before the Kafka offset. The CLI consumer stops after its event limit or idle interval. It is not a permanently managed daemon. Local transport is plaintext; remote authorized brokers need supported TLS/SASL configuration supplied outside source control.</p></details>
+        <p><strong>Crash reasoning:</strong> if the database commits but Kafka offset commit fails, the event is replayed and deduplication prevents a second feature effect. If the database transaction fails, neither the local state nor the offset should advance. This is <strong>at-least-once transport with idempotent effects</strong>, not a distributed exactly-once transaction.</p>
+        <h3>How feedback becomes learning</h3>
+        <p>Fresh features can change soon after consumption. Model weights do not. Training requires mature attribution labels, point-in-time joins using only features available at the historical decision, consistent transforms, evaluation, a registry, and a safe rollout. The lab does not silently add counters to the existing 13-field model or automatically retrain.</p>
+        <h3>Deliberate practice</h3><ol><li>Replay identical events, reverse arrival order and interrupt consumption. Inspect counts and offset atomicity.</li><li>Design event-time windows, watermarks, late-arrival policy, dedup retention and backfills. The lab's unbounded tables need lifecycle management for sustained use.</li><li>Define a poison-event quarantine/dead-letter policy. Current invalid events stop consumption without acknowledgment; do not silently skip them.</li></ol>
+        <div class="quiz" id="quiz-6" data-answer="c"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>The database commits, then the process crashes before committing the Kafka offset. What must happen on replay?</legend>
+          <label><input type="radio" name="q6" value="a">Count the click again because delivery occurred again.</label><label><input type="radio" name="q6" value="b">Forget the event so the consumer can move faster.</label><label><input type="radio" name="q6" value="c">Recognize the already-applied effect, avoid double-counting, then safely advance the offset.</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer C. Durable deduplication and transactional materialization bridge the replay window. Offset ordering alone cannot create a distributed atomic transaction.</p></details></div>
+        <div class="mastery" id="lab6-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l6-events">I observed published events before/after consumption and inspected feature freshness and cold-start behavior.</label>
+          <label><input type="checkbox" data-check id="l6-replay">I exercised duplicate, out-of-order, conflicting and crash/rollback cases without corrupting counts.</label>
+          <label><input type="checkbox" data-check id="l6-learning">I can separate fast online features from mature training labels and explain training-serving skew.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/06-feedback/README.md">Lab notes</a><a href="src/adtech_lab/feedback.py">Feedback source</a><a href="#lab-7">Next: distributed serving &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-7" data-chapter data-title="Lab 7: distributed serving" data-search="Lab 7 distributed serving multiple workers p99 QPS queue depth open loop slow node circuit breaker least loaded failure">
+        <div class="chapter-head"><span class="eyebrow">Lab 07 / capacity includes failure behavior</span><h2>Distributed serving</h2><p>Run multiple independent inference workers, then deliberately slow or terminate one. Measure useful capacity instead of healthy-worker averages.</p><div class="tag-row"><span class="tag">Requires: trained checkpoint + serve extra</span><span class="tag">Same-machine process experiment</span></div><div class="jump-links"><a href="#lab7-learn">Understand</a><a href="#lab7-run">Run</a><a href="#lab7-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Your CPU Lab 7 is recorded.</strong> Open the <a href="lab7-cpu-walkthrough.html">distributed serving walkthrough</a> for eight real experiments and 36,000 offered requests. Two healthy workers at 100 req/s delivered all requests within 100 ms; slow-worker routing and process termination expose misleading p99, queue sampling, and incomplete circuit protection. Includes full inputs/outputs and rerunnable commands. No GPU, multi-node run, worker restart, or failback is implied.</div>
+        <h3 id="lab7-learn">Mental model: slow is not the same as dead</h3>
+        <p>A worker can pass liveness checks while building a queue and missing every deadline. Round-robin keeps sending it traffic. Queue-aware admission, deadlines, bounded retries, outlier detection and sufficient headroom matter as much as process count.</p>
+        <p>A <strong>closed-loop</strong> client often waits for responses before sending more, so a slow server can unintentionally reduce demand. The lab uses <strong>fixed-rate open-loop arrivals</strong>: slow responses do not reduce the offered request schedule. Latency begins at scheduled arrival and includes client scheduling delay.</p>
+        <h3 id="lab7-run">Run the baseline, scale, then inject faults</h3>
+        <p>These general commands use the checkpoint from Lab 5; the recorded office checkpoint and exact commands are in the walkthrough above. Each experiment starts only its own workers, checks readiness against the owned process tree (including a Windows launcher's child interpreter), and stops them before writing its final report.</p>
+        <div class="code-block"><div class="code-head"><span>PowerShell / baseline and scaling</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe distributed --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --workers 1 --duration 30 --rate 100 --output .\artifacts\one-worker
+.\.venv\Scripts\adlab.exe distributed --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --workers 2 --duration 30 --rate 100 --output .\artifacts\two-workers</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>PowerShell / controlled slow-worker and termination experiments</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe distributed --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --workers 2 --slow-worker-ms 250 --timeout 0.15 --slo-ms 100 --duration 30 --rate 100 --output .\artifacts\slow-worker
+.\.venv\Scripts\adlab.exe distributed --checkpoint .\artifacts\serving-checkpoint\ctr_mlp_cpu.pt --workers 2 --kill-worker-after 10 --duration 30 --rate 100 --output .\artifacts\failed-worker</code></pre></div>
+        <p>Use <code>--base-port</code> when 8100/8101 are occupied. Compare <code>--policy round-robin</code> and <code>--policy least-loaded</code>. Least-loaded means lowest <em>client-observed inflight count</em>, not direct GPU queue knowledge. Three consecutive failures open a two-second circuit by default; <code>--circuit-failures 0</code> gives an unprotected baseline.</p>
+        <h3>Count the requests that disappear</h3>
+        <div class="formula">SLO goodput = successful requests completed within the SLO / wall time including drain<br>on-time offered fraction = on-time successful requests / all offered requests</div>
+        <p>Local admission drops and open-circuit drops count against availability. Successful-only p99 excludes failures by definition, so report errors and on-time fractions alongside it. Do not call immediate rejections fast predictions. Monitor queue depth, inflight work, timeouts, rejections and queue peaks; roughly 100 ms sampling can miss short spikes.</p>
+        <div class="card"><h3>Worked failure trap</h3><p>Suppose 9,000 of 10,000 offered requests return quickly, while 1,000 time out. Successful-request p99 can look excellent, but availability is at most 90%, and on-time offered fraction is no higher. A fast surviving subset is not a healthy system.</p></div>
+        <h3>Deliberate practice</h3><ol><li>Sweep arrival rate until the p99 SLO or error budget breaks. Capacity is the sustained rate at which both are acceptable.</li><li>Compare slow-worker routing policies and circuit settings. Observe liveness, readiness and actual request outcomes separately.</li><li>Terminate one worker and measure the remaining headroom, lost throughput and recovery plan. Bound retries by the original deadline so they do not amplify overload.</li></ol>
+        <div class="callout warning"><strong>Do not overclaim distribution.</strong> Multiple processes on <code>--device cuda</code> share the same default GPU. This is not multi-node sharding or proof of linear scaling. Real recommendation systems may move embedding vectors over the network; a 4090 has no NVLink and is not a datacenter interconnect topology.</div>
+        <div class="quiz" id="quiz-7" data-answer="b"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>Successful p99 improves after a worker starts rejecting half its traffic. Did reliability improve?</legend>
+          <label><input type="radio" name="q7" value="a">Yes. Lower p99 proves a healthier platform.</label><label><input type="radio" name="q7" value="b">Not necessarily. Check all offered requests, failures, and SLO goodput.</label><label><input type="radio" name="q7" value="c">Only average latency matters.</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer B. Shedding can protect survivors and be an intentional resilience measure, but successful-only latency hides rejected work. Evaluate against availability, SLO goodput and business requirements.</p></details></div>
+        <div class="mastery" id="lab7-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l7-load">I compared one and two workers at a controlled offered rate, including errors and queue metrics.</label>
+          <label><input type="checkbox" data-check id="l7-faults">I ran slow-worker and termination experiments and explained routing, deadlines and circuit behavior.</label>
+          <label><input type="checkbox" data-check id="l7-scope">I can distinguish process replication, multi-GPU replication and sharded multi-node inference.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/07-distributed/README.md">Lab notes</a><a href="src/adtech_lab/distributed.py">Worker orchestration</a><a href="#lab-8">Next: Azure &amp; economics &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="lab-8" data-chapter data-title="Lab 8: Azure & economics" data-search="Lab 8 Azure deployment architecture AKS networking Event Hubs Redis storage training monitoring capacity cost per million GPUs">
+        <div class="chapter-head"><span class="eyebrow">Lab 08 / make the system operable and affordable</span><h2>Azure &amp; economics</h2><p>Map the architecture to services, size from measured SLO-compliant demand, and make the cost denominator explicit. This lab is a design exercise, not infrastructure provisioning.</p><div class="tag-row"><span class="tag">No Azure subscription required</span><span class="tag">No assumed SKU, quota, region or price</span></div><div class="jump-links"><a href="#lab8-map">Service map</a><a href="#lab8-run">Capacity command</a><a href="#capacity-calculator">Try the calculator</a><a href="#lab8-check">Check mastery</a></div></div>
+        <div class="callout"><strong>Local Lab 8 completed:</strong> open the <a href="lab8-azure-walkthrough.html">Azure architecture and economics walkthrough</a> for ten executed capacity scenarios, full inputs/outputs, node/zone reserves, request and event units, feedback/training design, monitoring and deployment gates. GPU rates and prices are explicitly hypothetical; no Azure resources, quota queries or deployment were performed.</div>
+        <h3 id="lab8-map">Map responsibilities, not just product names</h3>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Responsibility</th><th scope="col">Azure mapping</th><th scope="col">Design question</th></tr></thead><tbody>
+          <tr><td>Gateway, eligibility, auction</td><td>CPU AKS pools; Container Apps as an alternative.</td><td>Where are deadlines, admission control and policy enforced?</td></tr>
+          <tr><td>Retrieval</td><td>Memory/CPU-optimized VM or AKS workers, FAISS snapshots.</td><td>How are indexes refreshed, partitioned and rolled back?</td></tr>
+          <tr><td>GPU inference</td><td>GPU-enabled AKS with Triton; Azure ML online endpoints as an alternative.</td><td>Which supported SKU, batching policy, replicas and failure reserve meet the SLO?</td></tr>
+          <tr><td>Networking</td><td>VNet/subnets, NSGs, private endpoints/DNS, regional load balancing.</td><td>Which synchronous paths cross zones, regions or trust boundaries?</td></tr>
+          <tr><td>Events</td><td>Event Hubs Kafka-compatible endpoint in a supported tier.</td><td>Which Kafka features, auth, ordering and replay semantics are required?</td></tr>
+          <tr><td>Online features</td><td>Azure Managed Redis; Cosmos DB as an optional durable backing store.</td><td>What is the freshness SLA, TTL and missing/stale-feature policy?</td></tr>
+          <tr><td>Historical data and artifacts</td><td>Blob Storage / ADLS Gen2.</td><td>How are versions, point-in-time data, retention and deletion managed?</td></tr>
+          <tr><td>Training and registry</td><td>Azure Machine Learning jobs, GPU compute and model registry.</td><td>How do evaluation, promotion, canary and rollback work?</td></tr>
+          <tr><td>Images and identity</td><td>ACR, managed/workload identities, least-privilege RBAC, Key Vault.</td><td>Can the system run without embedded credentials or mutable image tags?</td></tr>
+          <tr><td>Observability</td><td>Azure Monitor, Application Insights, Log Analytics, managed Prometheus/Grafana.</td><td>Can you correlate request deadlines, GPU pressure, feature age and business value?</td></tr>
+        </tbody></table></div>
+        <p>Event Hubs Kafka compatibility depends on supported tiers/features; it does not mean every Kafka API behaves identically. Replace local plaintext credentials/transport with the service's supported authentication and TLS. Check current AKS GPU guidance, region capacity and quota before choosing a topology.</p>
+        <h3 id="lab8-run">Size from served request capacity</h3>
+        <div class="formula">usable QPS / GPU = measured SLO-compliant QPS &times; usable fraction<br>active GPUs = ceil(peak request QPS / usable QPS per GPU)<br>provisioned GPUs = active GPUs + failure reserve<br>hourly USD = provisioned GPUs &times; GPU hourly USD + other hourly USD<br>USD / million successful requests = hourly USD &times; 1,000,000 / (successful QPS &times; 3,600)</div>
+        <div class="code-block"><div class="code-head"><span>PowerShell / illustrative inputs, not Azure prices</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe capacity --target-qps 10000 --qps-per-gpu 2000 --headroom 0.7 --failures 1 --gpu-hourly-cost 3 --other-hourly-cost 5 --successful-qps 10000</code></pre></div>
+        <p>The example needs 8 active GPUs and 9 provisioned, costs $32/hour, and gives about $0.8889 per million successful requests. <code>--headroom 0.7</code> means use 70% of measured capacity, leaving 30% unused under the planning assumption. These are arithmetic inputs, not hardware measurements or cloud quotations.</p>
+        <form class="calculator" id="capacity-calculator" novalidate data-search="Capacity calculator GPU count headroom failure reserve dollars per million requests">
+          <h3>Capacity &amp; cost workbench</h3><p class="small muted">Use matching request/candidate/batch units throughout. This worksheet assumes identical replicas and linear scaling, which must be verified.</p>
+          <div class="input-grid">
+            <label for="cap-target">Peak offered requests / second<input id="cap-target" name="target" type="number" min="0" step="any" value="10000" required></label>
+            <label for="cap-qps">Measured SLO-compliant QPS / GPU<input id="cap-qps" name="qps" type="number" min="0" step="any" value="2000" required></label>
+            <label for="cap-fraction">Usable capacity fraction (0 &lt; f &le; 1)<input id="cap-fraction" name="fraction" type="number" min="0" max="1" step="any" value="0.7" required></label>
+            <label for="cap-reserve">Failure reserve (whole GPUs)<input id="cap-reserve" name="reserve" type="number" min="0" step="1" value="1" required></label>
+            <label for="cap-price">GPU hourly price (USD)<input id="cap-price" name="price" type="number" min="0" step="any" value="3" required></label>
+            <label for="cap-other">Other hourly costs (USD)<input id="cap-other" name="other" type="number" min="0" step="any" value="5" required></label>
+            <label for="cap-success">Successful QPS for the cost denominator<input id="cap-success" name="success" type="number" min="0" step="any" value="10000" required></label>
+          </div>
+          <button class="interactive" type="submit">Calculate capacity &amp; cost</button>
+          <p class="error" id="capacity-error" role="alert"></p>
+          <div class="calc-results" id="capacity-result" aria-live="polite"><p>Enable JavaScript to calculate. Default example: 8 active / 9 provisioned GPUs; $32/hour; $0.8889 per million successful requests.</p></div>
+        </form>
+        <h3>Before any real deployment</h3>
+        <ol><li>Agree on an authorized subscription, region, data residency, budget, peak demand and explicit end-to-end SLOs.</li><li>Check quota, actual SKU availability and capacity, drivers/runtime compatibility and current pricing. A local 4090 is not an Azure performance guarantee.</li><li>Design private networking, identity, TLS, controlled egress, data retention/deletion and image promotion. Separate training capacity from latency-critical serving.</li><li>Prepare and review IaC as a separate approved task. Include readiness, bounded queues, disruption budgets and overload-aware scaling.</li><li>Test node loss, slow nodes, feature-store degradation, model canaries and rollback. A multi-GPU node failure can consume more than one reserved GPU.</li></ol>
+        <div class="callout"><strong>Count the whole cost.</strong> Include CPU hosts, idle/standby nodes, streaming, feature stores, storage, networking, monitoring and training as appropriate to your accounting boundary. A 100-candidate opportunity is not one model example. If it takes two batch-64 calls, account for both and their queueing; cross-request batching changes the calculation.</div>
+        <div class="quiz" id="quiz-8" data-answer="a"><fieldset><legend><span class="eyebrow">Check your intuition</span><br>10K target QPS, 2K measured QPS/GPU, 70% usable capacity, one reserve GPU. How many are provisioned?</legend>
+          <label><input type="radio" name="q8" value="a">9: ceil(10,000 / 1,400) + 1</label><label><input type="radio" name="q8" value="b">6: ignore headroom, then add one</label><label><input type="radio" name="q8" value="c">7.14: fractional GPUs meet the target</label>
+        </fieldset><button class="interactive" type="button" data-grade>Check answer</button><p class="quiz-feedback" role="status"></p><details class="quiz-explanation"><summary>Why?</summary><p>Answer A. Round the active count up to eight, then add the reserve. This assumes measured request units match production and independently failing identical GPUs; validate topology and scaling.</p></details></div>
+        <div class="mastery" id="lab8-check"><h3>Mastery gate: show the evidence</h3>
+          <label><input type="checkbox" data-check id="l8-map">I mapped compute, network, data, events, features, training, identity and observability to Azure responsibilities.</label>
+          <label><input type="checkbox" data-check id="l8-cost">I calculated GPU count and cost per million using explicit SLO-compliant request units and failure assumptions.</label>
+          <label><input type="checkbox" data-check id="l8-approval">I documented quota, security, budget, rollout and approval prerequisites without claiming a deployment.</label>
+        </div>
+        <div class="lab-footer"><a href="labs/08-azure/README.md">Lab notes</a><a href="src/adtech_lab/capacity.py">Capacity source</a><a href="#measurement">Next: measure like an engineer &rarr;</a></div>
+      </section>
+
+      <section class="chapter" id="measurement" data-chapter data-title="Measurement playbook" data-search="Measurement benchmark checklist p99 p50 QPS latency SLO goodput memory fairness warmup precision trace troubleshooting">
+        <div class="chapter-head"><span class="eyebrow">Practice / make every result defensible</span><h2>Measure like an engineer.</h2><p>A fast-looking number is not useful until its workload, denominator, timing boundary and failure accounting are clear.</p></div>
+        <div class="table-wrap"><table><caption>A compact experiment record; use one row per configuration.</caption><thead><tr><th scope="col">Record</th><th scope="col">Examples</th></tr></thead><tbody>
+          <tr><th scope="row">Workload</th><td>Dataset/provenance, rows, feature schema, candidates per opportunity, request batch size, input distribution.</td></tr>
+          <tr><th scope="row">Runtime</th><td>CPU/GPU name, threads, RAM/VRAM, driver/CUDA/runtime versions, precision, model hash/checkpoint, index settings.</td></tr>
+          <tr><th scope="row">Traffic</th><td>Offered QPS, fixed/open-loop schedule, client admission bound, timeout, SLO, duration, warmup and repeated runs.</td></tr>
+          <tr><th scope="row">Outcomes</th><td>Offered, attempted, successful, within-SLO, rejected, timed-out and locally dropped requests.</td></tr>
+          <tr><th scope="row">Performance</th><td>Successful p50/p95/p99, attempted latency, successful request QPS, examples/second, SLO goodput, queue depth.</td></tr>
+          <tr><th scope="row">Quality + economics</th><td>AUC/calibration, ANN recall, business constraints, hourly cost, cost per million successful requests.</td></tr>
+        </tbody></table></div>
+        <h3>Questions to ask before accepting a speedup</h3>
+        <ol><li>Is the same work performed? Batch-64 examples/second is not batch-1 request QPS.</li><li>Is the boundary the same? Resident-forward timing excludes preprocessing, transfers and network; service latency does not.</li><li>Are GPU calls synchronized and warmed? Asynchronous launch time is not completed inference time.</li><li>Are failures included? Falling offered throughput or selective timeouts can make surviving latency look better.</li><li>Is the load generator keeping up? Scheduled-arrival latency should include client lag, not hide it.</li><li>Is there enough tail evidence? With 100 samples, the top percentile rests on very few observations. Use sustained runs, repeat them, and report uncertainty and drift.</li></ol>
+        <details id="troubleshooting" data-search="Troubleshooting missing torch faiss checkpoint schema CUDA queue timeouts port 8000 memory"><summary>Troubleshooting: symptom &rarr; first useful check</summary><div class="table-wrap"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Check first</th></tr></thead><tbody>
+          <tr><td>Missing <code>torch</code>, <code>faiss</code>, or <code>onnxruntime</code></td><td>Use the same explicit virtual-environment interpreter for installation and execution. Install the matching extra.</td></tr>
+          <tr><td>CUDA unavailable</td><td>Confirm the PyTorch build, supported GPU/driver/runtime and actual device visibility. Do not report CPU as GPU.</td></tr>
+          <tr><td>Port 8000 in use</td><td>Stop the server you started, or choose a new <code>--port</code>. PyTorch and Triton cannot both bind the same endpoint.</td></tr>
+          <tr><td>429/504 rises with load</td><td>Inspect offered QPS, service time, queue depth and deadline. Increasing the queue can worsen p99 rather than add capacity.</td></tr>
+          <tr><td>Export or TensorRT parity fails</td><td>Compare checkpoint, preprocessing, input dtypes/shapes, category bounds, precision and runtime versions.</td></tr>
+          <tr><td>Feature counts look wrong</td><td>Separate new publishes from exact replays. Check lifecycle order, transactional offsets and label attribution.</td></tr>
+          <tr><td>RSS is null</td><td>Install the <code>metrics</code> extra for <code>psutil</code>. Do not substitute serialized index size.</td></tr>
+        </tbody></table></div></details>
+        <div class="callout"><strong>Optimize in the right order:</strong> correctness &rarr; representative workload &rarr; profiling &rarr; one change &rarr; quality/parity check &rarr; end-to-end measurement &rarr; economic decision. Avoid optimizing a kernel before knowing whether feature reads or queueing dominate the request.</div>
+      </section>
+
+      <section class="chapter" id="expert" data-chapter data-title="16 expert-level questions" data-search="Expert questions systems reasoning inference economics memory networking tail latency">
+        <div class="chapter-head"><span class="eyebrow">Explain / the sixteen questions</span><h2>From knowing to reasoning.</h2><p>Try a 60-second answer before opening each explanation. A strong answer names the bottleneck, the trade-off, the metric that would prove it, and the conditions under which the answer changes.</p></div>
+        <div class="utility-row interactive"><button id="expand-expert" type="button">Expand all answers</button><button id="collapse-expert" type="button">Collapse all answers</button></div>
+        <details id="expert-1" data-expert data-search="Why can't an ad platform rank 10 million ads with the expensive model?"><summary><span class="question-number">01</span>Why can't an ad platform rank 10 million ads with the expensive model?</summary><p>Every opportunity would require millions of feature fetches and model scores within one auction deadline. At an illustrative 1 microsecond per candidate <em>serially</em>, 10 million candidates would already take 10 seconds before networking; batching changes execution but not the enormous total work and memory traffic. Retrieval reduces the set to hundreds before richer scoring. Measure recall lost in that pruning against recovered latency, cost and capacity. <a href="#lab-2">Lab 2</a></p></details>
+        <details id="expert-2" data-expert data-search="Why is retrieval separate from ranking?"><summary><span class="question-number">02</span>Why is retrieval separate from ranking?</summary><p>They optimize different problems. Retrieval needs broad coverage at tiny per-item cost, often using precomputed vectors and ANN. Ranking spends more computation on fresh context, nonlinear interactions and bid economics for a small set. Combining them into one heavy all-catalog stage wastes work; making ranking as cheap as retrieval often loses useful expressiveness. Measure both shortlist quality and downstream outcomes. <a href="#lab-3">Lab 3</a></p></details>
+        <details id="expert-3" data-expert data-search="Why can embedding tables become larger than the neural network?"><summary><span class="question-number">03</span>Why can embedding tables become larger than the neural network?</summary><p>Dense layers share a fixed parameter set, while embeddings allocate a vector to each distinct ID or bucket. Table memory scales with cardinality &times; embedding width &times; bytes per element, across many fields. Training optimizer state, replication and caching add more. Hashing, quantization, pruning, tiered storage or sharding trade memory against accuracy and access cost. <a href="#lab-1">Lab 1</a></p></details>
+        <details id="expert-4" data-expert data-search="Why can recommender inference become memory-bound?"><summary><span class="question-number">04</span>Why can recommender inference become memory-bound?</summary><p>Sparse ID lookups can move many scattered bytes while performing little arithmetic. Low arithmetic intensity, weak locality, cache misses, host/device copies or remote embedding reads can leave arithmetic units underfed. More FLOPs do not solve a bandwidth or access-latency bottleneck. Profile memory traffic, cache behavior and stage timings; then consider locality, smaller representations, caching or better placement. <a href="#lab-5">Lab 5</a></p></details>
+        <details id="expert-5" data-expert data-search="Why doesn't 90% GPU utilization automatically mean the system is optimized?"><summary><span class="question-number">05</span>Why doesn't 90% GPU utilization automatically mean the system is optimized?</summary><p>A utilization counter is not a direct measure of useful business work or end-to-end efficiency. The GPU can be active on redundant work, inefficient kernels, oversized batches or predictions that miss deadlines. It also says little by itself about bandwidth limits, host stalls, queueing, power or calibration. Judge optimization by quality-preserving on-time throughput and cost at the real request boundary. <a href="#measurement">Measurement playbook</a></p></details>
+        <details id="expert-6" data-expert data-search="Why does p99 matter more than average latency?"><summary><span class="question-number">06</span>Why does p99 matter more than average latency?</summary><p>Deadlines apply to individual requests. A good mean can hide a costly tail of late bids, and fan-out or shared bottlenecks can amplify that tail. p99 is often more decision-relevant for a deadline-constrained service, but it is not sufficient alone: report sample count, failure rate, higher tails where needed, and SLO goodput. Neither averaging per-node p99s nor adding stage p99s produces the true end-to-end p99. <a href="#lab-7">Lab 7</a></p></details>
+        <details id="expert-7" data-expert data-search="Why can increasing batch size hurt an ad platform?"><summary><span class="question-number">07</span>Why can increasing batch size hurt an ad platform?</summary><p>Amortized compute improves only if the service can tolerate the waiting, memory footprint and service duration. Filling a batch at low arrival rates adds delay; long batches can block urgent requests; canceled items may still consume work. Batch adaptively within a deadline and queue budget. Compare request-level p99 and on-time goodput, not just examples/second. <a href="#lab-5">Lab 5</a></p></details>
+        <details id="expert-8" data-expert data-search="Why does GPU networking matter for recommendation models?"><summary><span class="question-number">08</span>Why does GPU networking matter for recommendation models?</summary><p>When embeddings or model stages are sharded, scoring may require remote lookups, vector transfers or all-to-all exchanges. Network latency, bandwidth, topology and stragglers can dominate the dense computation. A model that fits one GPU may not need this communication at all. Measure the actual shard communication path; do not extrapolate a single 4090 process experiment to a multi-node GPU fabric. <a href="#lab-7">Lab 7</a></p></details>
+        <details id="expert-9" data-expert data-search="Why do online features need a separate serving path?"><summary><span class="question-number">09</span>Why do online features need a separate serving path?</summary><p>A data lake is optimized for durable historical scans, not predictable millisecond key lookups with freshness and missing-value contracts. Materialize versioned features into a low-latency store for the request path, while retaining historical data for reproducible training. Define staleness, TTL, fallback and recovery explicitly; a cache alone does not guarantee correct feature semantics. <a href="#lab-6">Lab 6</a></p></details>
+        <details id="expert-10" data-expert data-search="Why does training-serving skew happen?"><summary><span class="question-number">10</span>Why does training-serving skew happen?</summary><p>Training and serving can disagree on normalization, category hashing, schema versions, joins, windows, missing values, event-time availability or freshness. Training can also accidentally use information from the future. Package transforms with the checkpoint, version feature definitions, build point-in-time data, and replay representative records through both paths. Monitor live feature distributions and calibration; shared code alone does not prevent stale inputs. <a href="#lab-1">Lab 1</a> / <a href="#lab-6">Lab 6</a></p></details>
+        <details id="expert-11" data-expert data-search="Why can a better ML model reduce business value?"><summary><span class="question-number">11</span>Why can a better ML model reduce business value?</summary><p>Better offline AUC can coexist with worse calibration, wrong-objective optimization, more inference cost, longer queues, more missed auctions or poorer user experience. For an illustrative comparison, $1.00 potential value delivered on time 99% of the time yields $0.99 before costs; $1.03 delivered on time only 90% yields $0.927. That is not a business forecast, but it exposes why serving conditions matter. Use controlled online evaluation and guardrails. <a href="#lab-3">Lab 3</a></p></details>
+        <details id="expert-12" data-expert data-search="Why might a smaller model outperform a larger model economically?"><summary><span class="question-number">12</span>Why might a smaller model outperform a larger model economically?</summary><p>A modest quality loss can be outweighed by lower latency, fewer dropped opportunities, denser replicas and lower GPU/CPU costs. A smaller model can fit in faster memory and leave more failure headroom. Compare net value over the same offered traffic and SLO, not models' best isolated throughput runs. Cascades, distillation or routing only difficult cases to the expensive model can be useful extensions. <a href="#lab-8">Lab 8</a></p></details>
+        <details id="expert-13" data-expert data-search="How do you determine GPUs required for a target QPS?"><summary><span class="question-number">13</span>How do you determine GPUs required for a target QPS?</summary><p>Measure per-GPU successful request QPS at the required latency and error SLO using the intended model, precision, candidates and batching. Apply a usable-capacity fraction, round target/usable capacity up, then add reserve for the real failure domain. Validate scaling because shared CPU, feature-store, network or embedding bottlenecks can break linearity. <a href="#capacity-calculator">Use the capacity calculator</a></p></details>
+        <details id="expert-14" data-expert data-search="How do you calculate cost per million inference requests?"><summary><span class="question-number">14</span>How do you calculate cost per million inference requests?</summary><p>Use total hourly cost &times; 1,000,000 / (successful requests per second &times; 3,600). Specify whether the accounting includes standby capacity, CPU, data, network, monitoring and training. Keep request units consistent; a 100-candidate request is not one model example. Also track cost per million <em>on-time</em> requests if the SLO determines value, and measure real utilization over the billing period. <a href="#lab-8">Lab 8</a></p></details>
+        <details id="expert-15" data-expert data-search="What happens when one GPU node becomes slow but does not fail?"><summary><span class="question-number">15</span>What happens when one GPU node becomes slow but does not fail?</summary><p>It can keep passing probes while accumulating a queue and producing late responses. Naive routing continues feeding it; retries can overload healthy nodes too. Use bounded queues, per-request deadlines, latency/outlier signals, overload-aware routing and circuit controls with careful recovery. Reserve capacity for the redistribution and examine shared upstream bottlenecks before blaming the node. <a href="#lab-7">Run the slow-worker experiment</a></p></details>
+        <details id="expert-16" data-expert data-search="How does today's click become tomorrow's model improvement?"><summary><span class="question-number">16</span>How does today's click become tomorrow's model improvement?</summary><p>Log immutable identifiers and event time; ingest durably; deduplicate and attribute outcomes; wait for labels to mature; build point-in-time features with the production schema; train; evaluate quality, calibration and important slices; register the artifact; canary model and feature changes together; monitor value and SLOs; roll back if guardrails fail. Online counters can update sooner. The lab implements the event/materialization portion, not automatic retraining. <a href="#lab-6">Lab 6</a></p></details>
+      </section>
+
+      <section class="chapter" id="capstone" data-chapter data-title="Capstone & mastery rubric" data-search="Capstone end-to-end implementation mastery rubric acceptance evidence learning plan">
+        <div class="chapter-head"><span class="eyebrow">Synthesize / your final engineering brief</span><h2>Prove you understand the whole path.</h2><p>Mastery means explaining why the system works, how it fails, and why one design is preferable under a stated workload. It is not finishing commands without reading their output.</p></div>
+        <h3>Level 1: connect the local core</h3>
+        <div class="code-block"><div class="code-head"><span>PowerShell / persistent end-to-end teaching demo</span></div><pre tabindex="0"><code>.\.venv\Scripts\adlab.exe demo --output .\artifacts\capstone-demo</code></pre></div>
+        <p>Trace a retrieved candidate into a ranked record, the auction winner, and materialized feedback. Explain why probabilities are analytical, why there may be fewer eligible ads, and why repeated new event publishes increase lifetime counts.</p>
+        <h3>Level 2: assemble an evidence package</h3>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Evidence</th><th scope="col">What it should prove</th></tr></thead><tbody>
+          <tr><td>Data/model comparison</td><td>Same preprocessing and split; quality/calibration metrics; reloaded checkpoints; CPU/GPU scope honestly labeled.</td></tr>
+          <tr><td>Retrieval trade-off curve</td><td>Population/query counts, exact reference, recall threshold, latency, QPS and memory definitions.</td></tr>
+          <tr><td>Ranking + auction trace</td><td>Correct units, conditional CVR, eligibility reasons, quality applied once, defensible winner/price.</td></tr>
+          <tr><td>Serving experiment matrix</td><td>Parity and batches 1/8/32/64; equivalent timing boundaries; rejected/late requests counted.</td></tr>
+          <tr><td>Feedback and failure report</td><td>Replay/ordering correctness; slow/dead worker behavior; queues, error rate and SLO goodput.</td></tr>
+          <tr><td>Deployment design</td><td>Service ownership, private data paths, capacity/cost assumptions, failure reserve and rollback.</td></tr>
+        </tbody></table></div>
+        <h3>Level 3: design the missing production contracts</h3>
+        <p>As an extension, add a versioned trace joining request, candidate set, feature timestamp, model version, bid, outcome and later attribution. Define point-in-time training extraction and safe model promotion. Design budget reservations, consent enforcement and data retention. These are new implementation tasks, not capabilities the starter already provides.</p>
+        <div class="grid-2">
+          <div class="card"><h3>Your one-page decision</h3><p>Choose one configuration for a stated peak rate and deadline. Justify retrieval recall, ranker size, batching, replicas, feature freshness, failure behavior and cost. State uncertainties and the next discriminating experiment.</p></div>
+          <div class="card"><h3>Your skeptical review</h3><p>Challenge your own result: Was the traffic representative? Did a denominator hide failures? Was recall confused with relevance? Did a CPU result become a GPU claim? Did a toy budget become real accounting?</p></div>
+        </div>
+        <h3>A simple mastery rubric</h3><p>For each evidence row above, score yourself: <strong>0</strong> = cannot yet explain; <strong>1</strong> = explain with notes or only toy evidence; <strong>2</strong> = reproduce, defend and identify limits. Keep hardware-blocked work marked blocked rather than inventing results. A fully checked lab can still have an explicitly unexecuted optional path.</p>
+        <div class="callout"><strong>Teach-back challenge:</strong> in five minutes, explain why a smaller model, lower GPU utilization and fewer ranked candidates can produce a better ad platform. Then show the measurements that would disprove your own recommendation.</div>
+        <div class="utility-row interactive"><button type="button" id="print-guide">Print / save as PDF</button><button type="button" id="reset-progress">Reset mastery checks</button></div>
+        <p class="small muted" id="storage-status" role="status">Checklist progress is saved only in this browser when storage is available. File URLs and private browsing may handle storage differently. No progress is sent to a server.</p>
+      </section>
+
+      <section class="chapter" id="glossary" data-chapter data-title="Plain-English glossary" data-search="Glossary terminology definitions quick reference">
+        <div class="chapter-head"><span class="eyebrow">Reference / keep the language clear</span><h2>Plain-English glossary</h2><p>A short definition you can use while reading code or discussing a design.</p></div>
+        <dl class="glossary">
+          <div id="term-impression" data-search="Glossary impression"><dt>Impression</dt><dd>An ad display event under an explicit measurement definition; not simply an auction request.</dd></div>
+          <div id="term-ctr" data-search="Glossary CTR"><dt>CTR</dt><dd>Click-through rate, or a model's estimated click probability given an impression and context.</dd></div>
+          <div id="term-cvr" data-search="Glossary CVR conditional conversion"><dt>Conditional CVR</dt><dd>Conversion probability given a click and context in these labs. Verify the denominator in other systems.</dd></div>
+          <div id="term-ecpm" data-search="Glossary eCPM"><dt>eCPM</dt><dd>Expected or effective value per thousand impressions, used to compare different billing units.</dd></div>
+          <div id="term-auction" data-search="Glossary clearing price"><dt>Clearing price</dt><dd>The auction's calculated payment level. It is not necessarily the winner's bid or advertiser value.</dd></div>
+          <div id="term-calibration" data-search="Glossary calibration"><dt>Calibration</dt><dd>Whether predicted probabilities match observed frequencies on a relevant population.</dd></div>
+          <div id="term-auc" data-search="Glossary ROC AUC"><dt>ROC AUC</dt><dd>A ranking metric: how well positives tend to score above negatives. Not a probability-calibration metric.</dd></div>
+          <div id="term-logloss" data-search="Glossary log loss Brier ECE"><dt>Log loss / Brier / ECE</dt><dd>Log loss penalizes incorrect confidence; Brier is squared probability error; ECE summarizes binned calibration gaps.</dd></div>
+          <div id="term-embedding" data-search="Glossary embedding"><dt>Embedding</dt><dd>A vector representing an item or context. It may be learned; the retrieval vectors here are synthetic.</dd></div>
+          <div id="term-ann" data-search="Glossary ANN FAISS HNSW"><dt>ANN / FAISS / HNSW</dt><dd>Approximate nearest-neighbor search; a vector-search library; a graph-based ANN index family.</dd></div>
+          <div id="term-recall" data-search="Glossary Recall@K"><dt>Recall@K in this guide</dt><dd>Overlap of returned top-K IDs with exact neighbors. Distinct from relevance recall against labeled useful ads.</dd></div>
+          <div id="term-batch" data-search="Glossary batch size"><dt>Batch</dt><dd>Examples computed together. HTTP request batch, scheduler batch and candidates per opportunity are different units.</dd></div>
+          <div id="term-p99" data-search="Glossary p99 percentile"><dt>p99</dt><dd>The 99th-percentile latency for a specified sample set. Say whether failures are excluded.</dd></div>
+          <div id="term-goodput" data-search="Glossary QPS SLO goodput"><dt>QPS / SLO goodput</dt><dd>Requests per second / successful requests meeting the latency SLO per second.</dd></div>
+          <div id="term-queue" data-search="Glossary queue admission control backpressure"><dt>Admission / backpressure</dt><dd>Controlling accepted work or slowing upstream flow to avoid unbounded queues and overload.</dd></div>
+          <div id="term-idempotent" data-search="Glossary idempotency deduplication"><dt>Idempotent effect</dt><dd>Applying the same logical event again does not produce a second business or feature effect.</dd></div>
+          <div id="term-offset" data-search="Glossary offset consumer lag"><dt>Offset / consumer lag</dt><dd>A stream position / the gap between available events and consumed positions. Position lag is not always elapsed time.</dd></div>
+          <div id="term-event-time" data-search="Glossary event time watermark"><dt>Event time / watermark</dt><dd>When something happened / a policy for estimating event-time completeness despite late arrivals.</dd></div>
+          <div id="term-point-in-time" data-search="Glossary point-in-time join label leakage"><dt>Point-in-time join</dt><dd>Joining only information available at the historical decision time, preventing future-data leakage.</dd></div>
+          <div id="term-skew" data-search="Glossary training serving skew"><dt>Training-serving skew</dt><dd>A mismatch between historical training features/processing and what live prediction actually receives.</dd></div>
+          <div id="term-parity" data-search="Glossary numerical parity FP16"><dt>Numerical parity</dt><dd>Agreement within a justified tolerance between runtimes or precisions. Lower precision still needs quality checks.</dd></div>
+          <div id="term-memory" data-search="Glossary RSS VRAM memory bandwidth"><dt>RSS / VRAM / bandwidth</dt><dd>Resident process memory / device memory / bytes moved per second. None is interchangeable with utilization.</dd></div>
+          <div id="term-canary" data-search="Glossary canary rollback"><dt>Canary / rollback</dt><dd>A controlled small rollout / returning to a known-good model and compatible feature contract.</dd></div>
+          <div id="term-headroom" data-search="Glossary headroom failure domain"><dt>Headroom / failure domain</dt><dd>Capacity intentionally left unused / components that can fail together, such as all GPUs in one node.</dd></div>
+        </dl>
+      </section>
+
+      <section class="chapter" id="resources" data-chapter data-title="Sources & project files" data-search="Sources references documentation code files README Criteo PyTorch FAISS NVIDIA Azure">
+        <div class="chapter-head"><span class="eyebrow">Go deeper / authoritative sources</span><h2>Keep learning from the source.</h2><p>The guide is self-contained. These external references require internet access; verify current release, platform and service compatibility before running optional integrations.</p></div>
+        <div class="grid-2">
+          <div><h3>Data, modeling and the market</h3><ul class="resources">
+            <li><a href="https://www.kaggle.com/c/criteo-display-ad-challenge/data">Criteo Kaggle challenge data and terms</a></li>
+            <li><a href="https://ailab.criteo.com/download-criteo-1tb-click-logs-dataset/">Criteo 1 TB click logs and schema</a></li>
+            <li><a href="https://pytorch.org/get-started/locally/">Official PyTorch installation selector</a></li>
+            <li><a href="https://github.com/facebookresearch/faiss/wiki/Faiss-indexes">FAISS index documentation</a></li>
+            <li><a href="https://github.com/InteractiveAdvertisingBureau/openrtb2.x">IAB OpenRTB specification</a></li>
+          </ul></div>
+          <div><h3>Serving and Azure</h3><ul class="resources">
+            <li><a href="https://github.com/NVIDIA/TensorRT/tree/main/samples/trtexec">TensorRT trtexec reference</a></li>
+            <li><a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html">Triton model configuration</a></li>
+            <li><a href="https://docs.nvidia.com/deeplearning/triton-inference-server/release-notes/rel-25-08.html">Pinned example: Triton 25.08 release requirements</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/aks/use-nvidia-gpu">AKS NVIDIA GPU guidance</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/event-hubs/azure-event-hubs-apache-kafka-overview">Event Hubs Kafka compatibility</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/redis/overview">Azure Managed Redis overview</a></li>
+          </ul></div>
+        </div>
+        <h3>Project map</h3>
+        <div class="table-wrap"><table><thead><tr><th scope="col">File or directory</th><th scope="col">What to look for</th></tr></thead><tbody>
+          <tr><td><a href="README.md">README.md</a></td><td>Quick start, extras and the measurement contract.</td></tr>
+          <tr><td><a href="src/adtech_lab/data.py">data.py</a> / <a href="src/adtech_lab/models.py">models.py</a></td><td>Feature definitions, preprocessing, model architectures and checkpoint loading.</td></tr>
+          <tr><td><a href="src/adtech_lab/exporting.py">exporting.py</a> / <a href="src/adtech_lab/loadgen.py">loadgen.py</a></td><td>Export/parity, open-loop request accounting, queues and runtime boundaries.</td></tr>
+          <tr><td><a href="compose.yaml">compose.yaml</a> / <a href="deploy/Dockerfile">deploy\Dockerfile</a></td><td>Optional local Kafka, Triton and CPU worker assets.</td></tr>
+          <tr><td><a href="tests/test_feedback.py">tests\test_feedback.py</a> / <a href="tests/test_serving_load.py">tests\test_serving_load.py</a></td><td>Executable correctness and failure-behavior examples.</td></tr>
+          <tr><td><code>artifacts\</code></td><td>Your generated reports, model files, vectors and databases. These are not bundled benchmark claims.</td></tr>
+        </tbody></table></div>
+        <p><strong>What this course intentionally does not claim:</strong> a production DSP, real conversion labels in Criteo, learned retrieval embeddings, an OpenRTB exchange, distributed exactly-once processing, real budget accounting, automatic retraining, multi-node GPU scaling, or an executed Azure deployment.</p>
+      </section>
+      <footer class="page-footer"><p>Eight labs. One learning loop. Every claim has a boundary.</p><a href="#start">Back to the learning path &uarr;</a></footer>
+    </main>
+  </div>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      document.documentElement.classList.add("js");
+      const storageKey = "adtech-mastery-guide-v1";
+      const checks = [...document.querySelectorAll("[data-check]")];
+      const chapters = [...document.querySelectorAll("[data-chapter]")];
+      const labs = chapters.filter((chapter) => /^lab-\d$/.test(chapter.id));
+      const navLinks = [...document.querySelectorAll(".course-nav a")];
+      const storageStatus = document.getElementById("storage-status");
+      const notice = document.getElementById("notice");
+      let noticeTimer;
+      let state = { version: 1, checks: {}, theme: null };
+
+      function announce(message) {
+        clearTimeout(noticeTimer);
+        notice.textContent = message;
+        noticeTimer = setTimeout(() => { notice.textContent = ""; }, 5500);
+      }
+
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored !== null) {
+          const parsed = JSON.parse(stored);
+          if (!parsed || parsed.version !== 1 || !parsed.checks ||
+              typeof parsed.checks !== "object" || Array.isArray(parsed.checks)) {
+            throw new Error("Unsupported progress format");
+          }
+          state = {
+            version: 1,
+            checks: Object.fromEntries(checks.map((input) => [input.id, parsed.checks[input.id] === true])),
+            theme: ["light", "dark"].includes(parsed.theme) ? parsed.theme : null
+          };
+        }
+      } catch (error) {
+        storageStatus.textContent = "Saved progress could not be read. This visit starts with empty checks; browser storage may be blocked or the saved format may be invalid.";
+        console.warn("Guide progress could not be read:", error);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(state));
+          storageStatus.textContent = "Mastery checks saved in this browser only. Moving the file, private browsing or clearing site data may remove access to them. Nothing is sent to a server.";
+        } catch (error) {
+          storageStatus.textContent = "Progress cannot be saved in this browser. Your checkboxes still work for this visit, but may be lost when you close it.";
+          console.warn("Guide progress could not be saved:", error);
+          announce("Browser storage is unavailable. Progress is not saved.");
+        }
+      }
+
+      const themeButton = document.getElementById("theme-toggle");
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        themeButton.textContent = theme === "dark" ? "Light view" : "Dark view";
+        themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+        themeButton.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} view`);
+      }
+      applyTheme(state.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+      themeButton.addEventListener("click", () => {
+        state.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(state.theme);
+        saveState();
+      });
+
+      function updateProgress() {
+        const completed = checks.filter((input) => input.checked).length;
+        const progress = document.getElementById("course-progress");
+        progress.max = checks.length;
+        progress.value = completed;
+        document.getElementById("progress-text").textContent = `${completed} of ${checks.length} mastery checks`;
+        let completedLabs = 0;
+        let nextLab = null;
+        for (const lab of labs) {
+          const localChecks = [...lab.querySelectorAll("[data-check]")];
+          const count = localChecks.filter((input) => input.checked).length;
+          document.querySelector(`[data-lab-status="${lab.id}"]`).textContent = `${count}/${localChecks.length}`;
+          if (count === localChecks.length) completedLabs += 1;
+          else if (!nextLab) nextLab = lab;
+        }
+        document.getElementById("labs-complete").textContent = `${completedLabs} of ${labs.length} labs checked off`;
+        const resume = document.getElementById("resume-link");
+        resume.href = `#${nextLab ? nextLab.id : "capstone"}`;
+        resume.textContent = nextLab ? `Continue: Lab ${nextLab.id.split("-")[1]}` : "Continue: the capstone";
+      }
+      for (const input of checks) {
+        input.checked = state.checks[input.id] === true;
+        input.addEventListener("change", () => {
+          state.checks[input.id] = input.checked;
+          updateProgress();
+          saveState();
+        });
+      }
+      updateProgress();
+      document.getElementById("reset-progress").addEventListener("click", () => {
+        if (!confirm("Reset all 24 mastery checkboxes in this browser? This does not delete any lab artifacts.")) return;
+        state.checks = {};
+        checks.forEach((input) => { input.checked = false; });
+        updateProgress();
+        saveState();
+        announce("Mastery checkboxes reset. Lab files are unchanged.");
+      });
+
+      for (const block of document.querySelectorAll(".code-block")) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "copy-button";
+        button.textContent = "Copy";
+        button.setAttribute("aria-label", `Copy commands: ${block.querySelector(".code-head span").textContent}`);
+        block.querySelector(".code-head").append(button);
+        button.addEventListener("click", async () => {
+          const code = block.querySelector("code");
+          try {
+            if (!navigator.clipboard || !navigator.clipboard.writeText) {
+              throw new Error("Clipboard API unavailable");
+            }
+            await navigator.clipboard.writeText(code.textContent);
+            button.textContent = "Copied";
+            announce("Commands copied. Paste them into PowerShell when ready.");
+            setTimeout(() => { button.textContent = "Copy"; }, 1800);
+          } catch (error) {
+            button.textContent = "Copy";
+            const selection = window.getSelection();
+            if (selection) {
+              const range = document.createRange();
+              range.selectNodeContents(code);
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+            announce("Clipboard access is blocked. Commands selected; press Ctrl+C or use your browser's Copy action.");
+            console.warn("Clipboard write failed:", error);
+          }
+        });
+      }
+
+      for (const quiz of document.querySelectorAll(".quiz")) {
+        const feedback = quiz.querySelector(".quiz-feedback");
+        quiz.querySelector("[data-grade]").addEventListener("click", () => {
+          const selected = quiz.querySelector("input:checked");
+          if (!selected) {
+            feedback.textContent = "Choose an answer first.";
+            feedback.className = "quiz-feedback error";
+            return;
+          }
+          const correct = selected.value === quiz.dataset.answer;
+          feedback.textContent = correct ? "Correct. Now explain the trade-off in your own words." : "Not quite. Read the explanation, then try again.";
+          feedback.className = `quiz-feedback ${correct ? "success" : "error"}`;
+          quiz.querySelector(".quiz-explanation").open = true;
+        });
+        quiz.addEventListener("change", () => {
+          feedback.textContent = "";
+          feedback.className = "quiz-feedback";
+        });
+      }
+
+      function numeric(form, name, label) {
+        const input = form.elements.namedItem(name);
+        const value = Number(input.value);
+        if (input.value.trim() === "" || !Number.isFinite(value)) {
+          throw new Error(`${label} must be a finite number.`);
+        }
+        return value;
+      }
+      function bounded(value, min, max, label) {
+        if (value < min || value > max) throw new Error(`${label} must be between ${min} and ${max}.`);
+        return value;
+      }
+      function positive(value, label) {
+        if (value <= 0) throw new Error(`${label} must be greater than zero.`);
+        return value;
+      }
+      function renderNumbers(result, pairs) {
+        if (pairs.some(([, value]) => typeof value === "number" && !Number.isFinite(value))) {
+          throw new Error("These inputs exceed the calculator's numeric range. Use smaller finite values.");
+        }
+        const list = document.createElement("dl");
+        for (const [label, value] of pairs) {
+          const term = document.createElement("dt");
+          const definition = document.createElement("dd");
+          term.textContent = label;
+          definition.textContent = value;
+          list.append(term, definition);
+        }
+        result.replaceChildren(list);
+        result.hidden = false;
+      }
+      function connectCalculator(formId, prefix, calculate) {
+        const form = document.getElementById(formId);
+        const errorBox = document.getElementById(`${prefix}-error`);
+        const result = document.getElementById(`${prefix}-result`);
+        function run() {
+          try {
+            const pairs = calculate(form);
+            renderNumbers(result, pairs);
+            errorBox.textContent = "";
+          } catch (error) {
+            result.hidden = true;
+            result.replaceChildren();
+            errorBox.textContent = error.message;
+          }
+        }
+        form.addEventListener("submit", (event) => { event.preventDefault(); run(); });
+        form.addEventListener("input", () => {
+          result.hidden = true;
+          errorBox.textContent = "Inputs changed. Recalculate to see current results.";
+        });
+        run();
+      }
+      const dollars = (value, digits = 2) => `$${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+      connectCalculator("value-calculator", "value", (form) => {
+        const ctr = bounded(numeric(form, "ctr", "CTR"), 0, 100, "CTR") / 100;
+        const cvr = bounded(numeric(form, "cvr", "Conditional CVR"), 0, 100, "Conditional CVR") / 100;
+        const bid = bounded(numeric(form, "bid", "Bid"), 0, Number.MAX_VALUE, "Bid");
+        const gross = bounded(numeric(form, "gross", "Conversion value"), 0, Number.MAX_VALUE, "Conversion value");
+        const billing = form.elements.namedItem("billing").value;
+        if (!["cpc", "cpa", "cpm"].includes(billing)) throw new Error("Select CPC, CPA or CPM.");
+        const probability = ctr * cvr;
+        const cpm = billing === "cpm" ? bid : billing === "cpc" ? 1000 * ctr * bid : 1000 * probability * bid;
+        const value = probability * gross;
+        if (![cpm, value].every(Number.isFinite)) throw new Error("Values exceed the calculator's numeric range.");
+        return [
+          ["Conversion probability / impression", `${(probability * 100).toFixed(4)}%`],
+          ["Expected seller CPM", dollars(cpm, 4)],
+          ["Expected seller revenue / impression", dollars(cpm / 1000, 6)],
+          ["Advertiser gross value / impression (not profit)", dollars(value, 6)]
+        ];
+      });
+      connectCalculator("capacity-calculator", "capacity", (form) => {
+        const target = positive(numeric(form, "target", "Target QPS"), "Target QPS");
+        const qps = positive(numeric(form, "qps", "Measured QPS"), "Measured QPS");
+        const fraction = positive(bounded(numeric(form, "fraction", "Usable fraction"), 0, 1, "Usable fraction"), "Usable fraction");
+        const reserve = numeric(form, "reserve", "Failure reserve");
+        if (!Number.isSafeInteger(reserve) || reserve < 0) throw new Error("Failure reserve must be a non-negative whole number of GPUs.");
+        const price = bounded(numeric(form, "price", "GPU price"), 0, Number.MAX_VALUE, "GPU price");
+        const other = bounded(numeric(form, "other", "Other costs"), 0, Number.MAX_VALUE, "Other costs");
+        const success = positive(numeric(form, "success", "Successful QPS"), "Successful QPS");
+        if (success > target) throw new Error("Successful QPS cannot exceed the offered target for this same-workload worksheet.");
+        const active = Math.ceil(target / (qps * fraction));
+        const provisioned = active + reserve;
+        if (active < 1 || !Number.isSafeInteger(active) || !Number.isSafeInteger(provisioned)) throw new Error("GPU count is outside the calculator's supported numeric range.");
+        const hourly = provisioned * price + other;
+        const cost = hourly / success * (1000000 / 3600);
+        if (![hourly, cost].every(Number.isFinite)) throw new Error("Cost exceeds the calculator's numeric range.");
+        return [
+          ["Usable requests / second / GPU", (qps * fraction).toLocaleString("en-US", { maximumFractionDigits: 3 })],
+          ["Active GPUs needed", active],
+          ["Provisioned GPUs including reserve", provisioned],
+          ["Total hourly cost", dollars(hourly)],
+          ["USD per million successful requests", dollars(cost, 4)]
+        ];
+      });
+
+      const menuButton = document.getElementById("menu-toggle");
+      function closeMenu() {
+        document.body.classList.remove("nav-open");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+      menuButton.addEventListener("click", () => {
+        const opened = document.body.classList.toggle("nav-open");
+        menuButton.setAttribute("aria-expanded", String(opened));
+        if (opened) document.querySelector(".course-nav [aria-current='location']")?.focus();
+      });
+      matchMedia("(min-width: 981px)").addEventListener("change", closeMenu);
+
+      function revealTarget(id, focus = false) {
+        const target = document.getElementById(id);
+        if (!target) return;
+        let ancestor = target;
+        while (ancestor) {
+          if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+          ancestor = ancestor.parentElement;
+        }
+        if (focus) {
+          const focusTarget = target instanceof HTMLDetailsElement ? target.querySelector("summary") : target;
+          if (!focusTarget.hasAttribute("tabindex")) focusTarget.setAttribute("tabindex", "-1");
+          focusTarget.focus({ preventScroll: true });
+        }
+        target.scrollIntoView({ block: "start" });
+      }
+      window.addEventListener("hashchange", () => revealTarget(location.hash.slice(1)));
+      if (location.hash) requestAnimationFrame(() => revealTarget(location.hash.slice(1)));
+
+      const search = document.getElementById("course-search");
+      const searchPanel = document.getElementById("search-results");
+      const searchList = document.getElementById("search-list");
+      const searchCount = document.getElementById("search-count");
+      const normalize = (text) => text.toLowerCase().replace(/\s+/g, " ").trim();
+      const searchIndex = [...document.querySelectorAll("[data-search]")].map((element) => ({
+        id: element.id,
+        title: element.dataset.title || element.querySelector("summary, h3, dt")?.textContent.trim() || element.dataset.search,
+        keywords: normalize(element.dataset.search),
+        text: element.textContent.replace(/\s+/g, " ").trim(),
+        lower: normalize(element.textContent)
+      }));
+      function clearSearch() {
+        search.value = "";
+        searchPanel.hidden = true;
+        searchList.replaceChildren();
+        searchCount.textContent = "";
+      }
+      function searchGuide() {
+        const query = normalize(search.value);
+        searchList.replaceChildren();
+        searchPanel.hidden = !query;
+        if (!query) return;
+        if (query.length < 2) {
+          searchCount.textContent = "Type at least two characters. Enter opens the first result; Escape closes search.";
+          return;
+        }
+        const terms = query.split(" ");
+        const results = searchIndex
+          .filter((item) => terms.every((term) => item.lower.includes(term) || item.keywords.includes(term)))
+          .map((item) => ({ ...item, score: terms.reduce((sum, term) => sum + (item.keywords.includes(term) ? 5 : 0), 0) }))
+          .sort((a, b) => b.score - a.score);
+        searchCount.textContent = results.length ? `${results.length} matching topics${results.length > 12 ? "; showing the first 12" : ""}.` : "No matches. Try a shorter term such as p99, CVR, Kafka or cost.";
+        for (const item of results.slice(0, 12)) {
+          const entry = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = `#${item.id}`;
+          const title = document.createElement("strong");
+          title.textContent = item.title;
+          const snippet = document.createElement("span");
+          const hit = item.lower.indexOf(terms[0]);
+          const start = Math.max(0, hit - 55);
+          snippet.textContent = `${start ? "..." : ""}${item.text.slice(start, start + 165)}${start + 165 < item.text.length ? "..." : ""}`;
+          link.append(title, snippet);
+          entry.append(link);
+          searchList.append(entry);
+        }
+      }
+      search.addEventListener("input", searchGuide);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          const first = searchList.querySelector("a");
+          if (first) { event.preventDefault(); first.click(); }
+        }
+        if (event.key === "ArrowDown") {
+          const first = searchList.querySelector("a");
+          if (first) { event.preventDefault(); first.focus(); }
+        }
+      });
+      document.getElementById("search-clear").addEventListener("click", () => { clearSearch(); search.focus(); });
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href^='#']");
+        if (link) {
+          const id = link.getAttribute("href").slice(1);
+          if (document.getElementById(id)) {
+            event.preventDefault();
+            closeMenu();
+            clearSearch();
+            if (location.hash !== `#${id}`) location.hash = id;
+            revealTarget(id, true);
+          }
+        } else if (!event.target.closest(".search-box")) {
+          searchPanel.hidden = true;
+        }
+        if (!event.target.closest("#sidebar, #menu-toggle")) closeMenu();
+      });
+      search.addEventListener("focus", () => { if (search.value) searchGuide(); });
+      document.addEventListener("keydown", (event) => {
+        const typing = event.target.matches("input, textarea, select") || event.target.isContentEditable;
+        if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          event.preventDefault();
+          search.focus();
+        }
+        if (event.key === "Escape") {
+          if (!searchPanel.hidden) { clearSearch(); search.focus(); }
+          if (document.body.classList.contains("nav-open")) { closeMenu(); menuButton.focus(); }
+        }
+      });
+
+      let scrolling = false;
+      function updateCurrentChapter() {
+        let current = chapters[0];
+        for (const chapter of chapters) {
+          if (chapter.getBoundingClientRect().top <= 145) current = chapter;
+          else break;
+        }
+        if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1) {
+          current = chapters[chapters.length - 1];
+        }
+        for (const link of navLinks) {
+          if (link.getAttribute("href") === `#${current.id}`) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+        document.getElementById("current-chapter").textContent = current.dataset.title;
+        scrolling = false;
+      }
+      window.addEventListener("scroll", () => {
+        if (!scrolling) { scrolling = true; requestAnimationFrame(updateCurrentChapter); }
+      }, { passive: true });
+      window.addEventListener("resize", updateCurrentChapter);
+      updateCurrentChapter();
+      document.getElementById("expand-expert").addEventListener("click", () => {
+        document.querySelectorAll("[data-expert]").forEach((answer) => { answer.open = true; });
+      });
+      document.getElementById("collapse-expert").addEventListener("click", () => {
+        document.querySelectorAll("[data-expert]").forEach((answer) => { answer.open = false; });
+      });
+      let printState = null;
+      window.addEventListener("beforeprint", () => {
+        if (printState) return;
+        printState = [...document.querySelectorAll("details")].map((item) => [item, item.open]);
+        printState.forEach(([item]) => { item.open = true; });
+      });
+      window.addEventListener("afterprint", () => {
+        if (printState) printState.forEach(([item, open]) => { item.open = open; });
+        printState = null;
+      });
+      document.getElementById("print-guide").addEventListener("click", () => window.print());
+    })();
+  </script>
+</body>
+</html>
